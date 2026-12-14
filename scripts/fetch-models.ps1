@@ -1,16 +1,18 @@
-# Echapic Art - optional model downloader (v1.0.3)
+# Yuuri-EDA v2.0.0-beta - model downloader
 #
-# Downloads the tools that are not part of the base install:
+#   qwen        Required turbo diffusion, text encoder and VAE
+#   base        Optional non-turbo diffusion model
 #   sam         SAM 3.1 tap-to-mask (UNETLoader -> models/diffusion_models)
 #   birefnet    BiRefNet background removal (models/background_removal)
 #   controlnet  Qwen Image Canny DiffSynth patch (models/model_patches)
 #
 # Usage:
-#   .\scripts\fetch-models.ps1                 # all three
+#   .\scripts\fetch-models.ps1                 # all three optional tools
+#   .\scripts\fetch-models.ps1 -Model qwen     # required models
 #   .\scripts\fetch-models.ps1 -Model sam
 #   .\scripts\fetch-models.ps1 -Tier saver     # tier defaults (saver/balanced/pro)
 #   .\scripts\fetch-models.ps1 -Model sam,birefnet -DryRun
-#   .\scripts\fetch-models.ps1 -Root "D:\ComfyUI\models" -VerifyHash
+#   .\scripts\fetch-models.ps1 -Root "D:\ComfyUI" -VerifyHash
 #
 # The script checks the expected byte size, resumes with a .part file when
 # curl.exe is available, and never leaves a partial file at the final path.
@@ -18,7 +20,7 @@
 
 [CmdletBinding()]
 param(
-    [ValidateSet("all", "sam", "birefnet", "controlnet")]
+    [ValidateSet("all", "sam", "birefnet", "controlnet", "qwen", "base")]
     [string[]]$Model = @("all"),
     # Tier defaults, used only when -Model is not passed explicitly.
     [ValidateSet("saver", "balanced", "pro")]
@@ -35,9 +37,11 @@ $repoRoot = Split-Path -Parent $PSScriptRoot
 if (-not $Root) {
     $Root = Join-Path $repoRoot "ComfyUI_windows_portable\ComfyUI"
 }
-if (-not (Test-Path (Join-Path $Root "models"))) {
-    throw "ComfyUI folder not found: $Root. Run prepare-runtime.ps1 first, or pass -Root."
+if (-not $DryRun -and -not (Test-Path -LiteralPath (Join-Path $Root 'main.py') -PathType Leaf) -and
+        -not (Test-Path -LiteralPath (Join-Path $Root 'models') -PathType Container)) {
+    throw "ComfyUI folder not found: $Root. Run prepare-runtime.ps1 first, or pass -Root pointing at the ComfyUI folder."
 }
+$Root = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Root)
 
 # Tier defaults keep the 2.26 GB ControlNet (disabled on ComfyUI 0.45.0) for
 # pro machines only. An explicit -Model always wins.
@@ -83,9 +87,30 @@ $Models = @(
     }
 )
 
-function Select-Models {
-    if ($Model -contains "all") { return $Models }
-    return $Models | Where-Object { $Model -contains $_.Key }
+if ($Model -contains 'all') { $Model += @('sam', 'birefnet', 'controlnet') }
+if ($Model -contains 'qwen' -or $Model -contains 'base') {
+    $metadata = Get-Content -Raw -LiteralPath (Join-Path $repoRoot 'downloads\model-metadata.json') -Encoding UTF8 | ConvertFrom-Json
+    $paths = @()
+    if ($Model -contains 'qwen') {
+        $paths += @('diffusion_models/qwen_image_2.1_turbo_int8_convrot.safetensors',
+                    'text_encoders/qwen3vl_8b_int8_convrot.safetensors',
+                    'vae/qwen_image_2.1_vae_bf16.safetensors')
+    }
+    if ($Model -contains 'base') { $paths += 'diffusion_models/qwen_image_2.1_int8_convrot.safetensors' }
+    foreach ($path in $paths) {
+        $file = $metadata | Where-Object path -EQ $path
+        if ($file.lfs.oid -notmatch '^[0-9a-f]{64}$' -or $file.size -le 0) { throw "Missing model metadata: $path" }
+        $dirName, $fileName = $path.Split('/')
+        $Models += [pscustomobject]@{
+            Key   = if ($path -like '*/qwen_image_2.1_int8_*') { 'base' } else { 'qwen' }
+            Name  = $fileName
+            Url   = "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/$path"
+            Dir   = $dirName
+            File  = $fileName
+            Bytes = [long]$file.size
+            Sha   = $file.lfs.oid
+        }
+    }
 }
 
 function Format-Size([long]$Bytes) {
@@ -105,7 +130,7 @@ if (-not $curl -and -not $DryRun) {
     Write-Warning "curl.exe was not found; falling back to Invoke-WebRequest (no resume)."
 }
 
-$selected = @(Select-Models)
+$selected = @($Models | Where-Object { $Model -contains $_.Key })
 $plannedBytes = 0L
 foreach ($item in $selected) { $plannedBytes += $item.Bytes }
 Write-Host ""
@@ -127,8 +152,8 @@ foreach ($item in $selected) {
 
     $status = "pending"
     $download = $true
-    if (Test-Path $dest) {
-        $actual = (Get-Item $dest).Length
+    if (Test-Path -LiteralPath $dest) {
+        $actual = (Get-Item -LiteralPath $dest).Length
         if ($actual -eq $item.Bytes) {
             if ($VerifyHash) {
                 Write-Host "   checking SHA-256 ..." -NoNewline
@@ -168,21 +193,32 @@ foreach ($item in $selected) {
     if ($download) {
         New-Item -ItemType Directory -Force -Path $dir | Out-Null
         try {
-            if ($curl) {
-                & $curl --fail --location --retry 3 --retry-delay 2 --continue-at - --output $part $item.Url
+            $complete = (Test-Path -LiteralPath $part) -and (Get-Item -LiteralPath $part).Length -eq $item.Bytes
+            if ($Force -and (Test-Path -LiteralPath $part)) {
+                Remove-Item -LiteralPath $part
+                $complete = $false
+            }
+            if (-not $complete -and $curl) {
+                & $curl --disable --fail --location --retry 3 --retry-delay 2 --continue-at - --output $part $item.Url
                 if ($LASTEXITCODE -ne 0) { throw "curl exited with $LASTEXITCODE" }
-            } else {
+            } elseif (-not $complete) {
                 Invoke-WebRequest -Uri $item.Url -OutFile $part -UseBasicParsing
             }
-            $actual = (Get-Item $part).Length
+            $actual = (Get-Item -LiteralPath $part).Length
             if ($actual -ne $item.Bytes) {
                 throw "size mismatch after download: $actual bytes, expected $($item.Bytes). The .part file is kept for resume."
             }
-            if ($VerifyHash) {
-                $hash = (Get-FileHash -LiteralPath $part -Algorithm SHA256).Hash.ToLower()
-                if ($hash -ne $item.Sha) { throw "SHA-256 mismatch: $hash" }
+            $hash = (Get-FileHash -LiteralPath $part -Algorithm SHA256).Hash
+            if ($hash -ne $item.Sha) {
+                Remove-Item -LiteralPath $part -Force -ErrorAction SilentlyContinue
+                throw 'SHA-256 mismatch. The incomplete file was removed; retry the download.'
             }
-            Move-Item -LiteralPath $part -Destination $dest -Force
+            # A different setup process may have installed the file while we downloaded.
+            if ($Force -and [IO.File]::Exists($dest)) {
+                [IO.File]::Replace($part, $dest, [System.Management.Automation.Language.NullString]::Value)
+            } else {
+                [IO.File]::Move($part, $dest)
+            }
             Write-Host "   done: $(Format-Size $actual)"
             $status = "downloaded"
         } catch {
@@ -204,8 +240,8 @@ Write-Host ("Download needed: {0}." -f (Format-Size $neededBytes))
 Write-Host "Summary"
 $results | Format-Table -AutoSize | Out-String | Write-Host
 if ($failed.Count) {
-    Write-Warning "Some models failed: $($failed -join ', ')"
-    exit 1
+    throw "Some models failed: $($failed -join ', ')"
 }
+if ($DryRun) { Write-Host 'Dry run complete. No files changed.'; return }
 Write-Host "All selected models are in place."
 Write-Host "Restart ComfyUI if it was already running, then check /mobile/config -> tools."

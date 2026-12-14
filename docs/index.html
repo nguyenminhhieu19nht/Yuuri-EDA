@@ -1,147 +1,212 @@
 <!doctype html>
-<html lang="en">
+<html lang="vi">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Echapic Art — Local AI photo editor for Windows</title>
-  <meta name="description" content="Echapic Art is a private local AI photo editor for Windows. ComfyUI + Qwen Image 2.1 run on your own PC, editing works offline after setup, and an optional phone connection only sends requests to your PC.">
-  <meta name="keywords" content="local AI photo editor, private image editor, offline image editing, ComfyUI, Qwen Image, SAM 3.1, BiRefNet, no cloud photo editor, self-hosted AI editor, Windows photo editor">
-  <link rel="canonical" href="https://nguyenminhhieu19nht.github.io/Echapic-Art/">
-  <meta property="og:type" content="website">
-  <meta property="og:locale" content="en_US">
-  <meta property="og:locale:alternate" content="vi_VN">
-  <meta property="og:locale:alternate" content="zh_CN">
-  <meta property="og:url" content="https://nguyenminhhieu19nht.github.io/Echapic-Art/">
-  <meta property="og:image" content="https://nguyenminhhieu19nht.github.io/Echapic-Art/screenshots/main-desktop.png">
-  <meta property="og:image:alt" content="Echapic Art editor on a desktop browser">
-  <meta name="twitter:image" content="https://nguyenminhhieu19nht.github.io/Echapic-Art/screenshots/main-desktop.png">
-  <meta property="og:title" content="Echapic Art — Private local AI photo editor for Windows">
-  <meta property="og:description" content="Edit photos on your own Windows PC with ComfyUI and Qwen Image 2.1. Offline after setup. Optional phone access sends requests to your PC, not to a cloud service.">
-  <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Echapic Art — Private local AI photo editor">
-  <meta name="twitter:description" content="Local-first AI photo editing on Windows. Your images stay on your machine; a phone only sends requests to your PC.">
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "Echapic Art",
-    "description": "Private local AI photo editor for Windows. Runs ComfyUI and Qwen Image 2.1 on the user's PC; a phone can send edit requests to that PC. Editing works offline after setup.",
-    "applicationCategory": "MultimediaApplication",
-    "operatingSystem": "Windows 10, Windows 11",
-    "url": "https://github.com/nguyenminhhieu19nht/Echapic-Art",
-    "isAccessibleForFree": true,
-    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-    "license": "https://github.com/nguyenminhhieu19nht/Echapic-Art/blob/main/LICENSE",
-    "softwareVersion": "1.0.5",
-    "featureList": [
-      "Local private image-to-image editing on the user's own PC",
-      "Offline editing after setup",
-      "Mask inpaint, outpainting and CIELAB colour matching that keeps the source detail",
-      "SAM 3.1 object selection and BiRefNet background removal as supporting tools",
-      "Text-to-image with Qwen Image 2.1 as a supporting mode",
-      "Optional private phone access over Tailscale with opt-in Token Lock or Password Lock",
-      "No cloud image API by default"
-    ]
-  }
-  </script>
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-      {
-        "@type": "Question",
-        "name": "Does Echapic Art upload photos to a cloud server?",
-        "acceptedAnswer": { "@type": "Answer", "text": "No by default. The editor and the image model run on the user's Windows PC. If the optional phone access is used, the phone sends requests and selected images to that same PC over a private Tailscale connection, and the PC stores the results locally." }
-      },
-      {
-        "@type": "Question",
-        "name": "Can I edit photos offline?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Yes. The first install and model download need Internet access. After that, editing on the PC works offline." }
-      },
-      {
-        "@type": "Question",
-        "name": "Does the AI run on the phone?",
-        "acceptedAnswer": { "@type": "Answer", "text": "No. The phone only sends the request to the PC. The PC runs Qwen Image 2.1 and ComfyUI, then returns the result and keeps it locally." }
-      },
-      {
-        "@type": "Question",
-        "name": "Is remote access safe?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Use Tailscale Serve inside your tailnet only. Echapic Art v1.0.5 adds two opt-in locks, Token Lock and Password Lock, both off by default; turn one on in Settings when the editor must be reachable from another device. ComfyUI core has no login, so anyone who reaches an uncovered route can run jobs and custom-node Python. Never use Funnel, port forwarding or --listen 0.0.0.0. Restrict access with tailnet ACLs and turn Serve off when finished." }
-      }
-    ]
-  }
-  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Yuuri-EDA v2.0.0-beta · Chỉnh ảnh trên trình duyệt với Qwen Image 2.1 chạy trên PC. Local photo editing for Windows and mobile browsers.">
+  <link rel="canonical" href="https://nguyenminhhieu19nht.github.io/Yuuri-EDA/">
+  <title>Yuuri-EDA · Chỉnh ảnh cục bộ / Local photo editing</title>
   <style>
-    :root { color-scheme: light dark; font: 1rem/1.6 system-ui, sans-serif; }
-    body { margin: 0 auto; max-width: 48rem; padding: 1.5rem; }
-    h1, h2, h3 { line-height: 1.2; }
-    section { margin-block: 2.5rem; }
-    nav a[aria-current="true"] { font-weight: 700; }
-    .note { border-left: 3px solid; padding-left: 1rem; }
-    .badge { display: inline-block; vertical-align: middle; font-size: .55em; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #7a4b00; background: #ffce6b; border-radius: .35rem; padding: .15rem .45rem; }
-    .badge-paused { color: #41464b; background: #d6d9dd; }
-    .paused-banner { border: 1px solid #9aa0a6; border-radius: .5rem; padding: .75rem 1rem; background: color-mix(in srgb, #9aa0a6 16%, transparent); }
-    .beta-banner { border: 1px solid #d99a00; border-radius: .5rem; padding: .75rem 1rem; background: color-mix(in srgb, #ffce6b 18%, transparent); }
-    footer { border-top: 1px solid; padding-top: 1rem; }
+    :root { --blue:#0066cc; --ink:#1d1d1f; --secondary:#606066; --fog:#f5f5f7; --line:#dcdce0 }
+    * { box-sizing:border-box }
+    body { margin:0; color:var(--ink); background:white; font:17px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif; -webkit-font-smoothing:antialiased }
+    a { color:var(--blue); text-decoration:none; text-underline-offset:.21em }
+    a:hover { text-decoration:underline }
+    a:focus-visible { outline:3px solid #007aff; outline-offset:5px }
+    h1,h2,h3,p { margin:0; text-wrap:balance }
+    .wrap { width:min(88%,1110px); margin-inline:auto }
+    .bar,.brand,.links,.actions,footer { display:flex; align-items:center; gap:1.5rem }
+    .bar,footer { justify-content:space-between }
+    header { border-bottom:1px solid #e7e7eb; background:#fffe; position:relative; z-index:1 }
+    .bar { min-height:74px; font-size:.88rem }
+    .brand { font-size:1.3rem; font-weight:680; letter-spacing:-.05em; gap:.55rem; color:var(--ink) }
+    .brand svg { width:34px; height:34px }
+    .links { color:var(--ink) }
+    .links a { color:inherit }
+    .switch { display:flex; background:#efeff2; padding:3px; border-radius:30px }
+    .switch a { border-radius:30px; padding:.36rem .8rem; font-size:.81rem; font-weight:600 }
+    #en:not(:target) ~ header [href="#vi"], #en:target ~ header [href="#en"] { background:white; color:var(--blue); box-shadow:0 1px 4px #0002 }
+    #en:not(:target) ~ :is(header,main,footer) [lang="en"], #en:target ~ :is(header,main,footer) [lang="vi"] { display:none }
+    .hero { overflow:hidden; position:relative }
+    .intro { display:grid; grid-template-columns:55fr 45fr; align-items:center; padding-block:clamp(3rem,6vw,6rem) }
+    .copy { position:relative; z-index:1 }
+    .eyebrow { font-weight:600; letter-spacing:-.02em; color:var(--secondary); font-size:1.05rem; margin-bottom:1rem }
+    h1 { font-weight:730; font-size:clamp(3.5rem,6.9vw,6.55rem); letter-spacing:-.068em; line-height:1.08 }
+    h1 strong,h2 strong { color:var(--blue); font-weight:inherit }
+    .lead { margin-top:1.55rem; max-width:37ch; font-size:clamp(1.15rem,1.7vw,1.45rem); color:var(--secondary); font-weight:450; letter-spacing:-.026em; line-height:1.46; text-wrap:pretty }
+    .actions { margin-top:2rem; flex-wrap:wrap; gap:1rem 1.6rem }
+    .primary { display:inline-flex; align-items:center; background:#0071e3; color:white; min-height:48px; border-radius:99px; padding:.7rem 1.5rem; font-weight:550 }
+    .primary:hover { background:#0077ed; text-decoration:none }
+    .more::after { content:' ›'; font-size:1.28em; line-height:0 }
+    .device-stage { display:grid; place-items:center; position:relative; isolation:isolate }
+    .halo { position:absolute; width:147%; max-width:800px; height:auto; z-index:-1; pointer-events:none }
+    .phone { position:relative; display:block; width:clamp(246px,22vw,319px); padding:clamp(8px,.75vw,11px); border-radius:16% / 7.6%; background:#101113; box-shadow:0 0 0 1px #272c33,0 0 0 3px #a6aeb7,0 0 0 4px #3a414d,0 5px 7px #09143324,0 32px 56px -16px #0027604d }
+    .phone::before,.phone::after { content:""; position:absolute; background:linear-gradient(90deg,#535c66,#c0c5ca); width:3px; border-radius:2px }
+    .phone::before { left:-6px; top:25%; height:7%; box-shadow:0 49px #78828f }
+    .phone::after { right:-6px; top:31%; height:11% }
+    .display { overflow:hidden; border-radius:14% / 6.6%; background:#fff; padding-block:8% 4%; position:relative }
+    .display::before,.display::after { content:""; position:absolute; width:30%; height:2.9%; background:#080809; top:.83%; left:35%; border-radius:99px }
+    .display::after { top:auto; bottom:.7%; width:38%; height:.57%; left:31% }
+    img { display:block; width:100%; height:auto; aspect-ratio:auto 390 / 844 }
+    .section { padding-block:clamp(5rem,9vw,9rem) }
+    .profiles { background:var(--fog); text-align:center }
+    h2 { font-size:clamp(2.55rem,5vw,4.8rem); letter-spacing:-.058em; line-height:1.11; font-weight:700 }
+    .profiles .lead { margin-inline:auto; max-width:55ch; text-wrap:balance }
+    .levels { display:grid; grid-template-columns:repeat(3,1fr); margin:clamp(3rem,6vw,5rem) 0 3rem }
+    .levels article { padding:0 1rem }
+    .levels article + article { border-left:1px solid var(--line) }
+    .levels b { display:block; color:var(--blue); font-size:clamp(3rem,6.5vw,5.7rem); font-weight:650; letter-spacing:-.07em; line-height:1.15; margin-bottom:.5rem }
+    h3 { font-size:1.45rem; letter-spacing:-.035em; font-weight:650 }
+    .levels p,.notes p { margin-top:.35em; color:var(--secondary); text-wrap:pretty }
+    .detail { display:grid; grid-template-columns:1fr 1fr; align-items:start; gap:9% }
+    .detail h2 { font-size:clamp(2.5rem,4.5vw,4.1rem) }
+    .notes article { padding-bottom:1.7rem }
+    .notes article + article { padding-top:1.7rem; border-top:1px solid var(--line) }
+    footer { padding-block:2rem 3rem; border-top:1px solid var(--line); color:var(--secondary); font-size:.86rem }
+    footer,footer nav { flex-wrap:wrap }
+    @media (max-width:820px) {
+      .intro,.detail { grid-template-columns:1fr; gap:3.5rem }
+      .intro { text-align:center; padding-bottom:5rem }
+      .lead { margin-inline:auto }
+      .actions { justify-content:center }
+      h1 { font-size:clamp(2.95rem,11.7vw,5.4rem) }
+      .halo { width:165%; max-width:700px }
+      .phone { width:clamp(218px,60vw,285px) }
+      .notes { max-width:55ch }
+      .levels { grid-template-columns:1fr; max-width:390px; margin-inline:auto }
+      .levels article { padding:1.6rem 0 }
+      .levels article + article { border:0; border-top:1px solid var(--line) }
+      .levels b { font-size:4.4rem }
+    }
+    @media (max-width:540px) {
+      .bar { min-height:64px; gap:.25rem }
+      .bar .github { display:none }
+      .brand { font-size:1.1rem; gap:.4rem }
+      .brand svg { width:28px; height:28px }
+      .switch a { font-size:.78rem; padding:.43rem .57rem }
+      .actions,footer .links { gap:1rem; font-size:1rem }
+      .primary { padding-inline:1.1rem }
+      .detail { gap:2rem }
+    }
   </style>
 </head>
 <body>
+  <span id="vi"></span><span id="en"></span>
   <header>
-    <h1>Echapic Art <span class="badge badge-paused">Paused</span></h1>
-    <p><strong>Local, private image-to-image photo editor for Windows.</strong> Version 1.0.7.</p>
-    <nav aria-label="Language"><a href="#en">English</a> · <a href="#vi" lang="vi">Tiếng Việt</a> · <a href="#zh" lang="zh">中文</a></nav>
-    <p class="paused-banner"><strong>⏸️ Paused indefinitely at v1.0.7.</strong> Development of Echapic Art is paused indefinitely. No new features, releases or security patches are planned. The <strong>entire source code remains open under the MIT License</strong> — free to use, study, modify, self-host and fork.<br>
-    <strong>Tiếng Việt:</strong> Dự án tạm ngưng phát triển vô thời hạn từ v1.0.7. Không có bản phát hành hay bản vá bảo mật mới. Toàn bộ mã nguồn vẫn mở dưới giấy phép MIT — tự do sử dụng, nghiên cứu, chỉnh sửa, tự triển khai và fork.<br>
-    <strong>中文：</strong>项目自 v1.0.7 起无限期暂停开发，不再发布新版本或安全补丁。全部源代码仍以 MIT 许可证公开 —— 可自由使用、研究、修改、自行部署和 fork。</p>
-    <p class="beta-banner"><strong>Beta v1.0.5.</strong> This release adds two opt-in locks — Token Lock and Password Lock, both off by default — with offline recovery through <code>Reset-Auth.bat</code>. Local, private image-to-image stays the core service. <strong>Testers wanted:</strong> run one real edit and <a href="https://github.com/nguyenminhhieu19nht/Echapic-Art/issues">send feedback on GitHub Issues</a>.</p>
+    <div class="bar wrap">
+      <span class="brand">
+        <svg viewBox="0 0 36 36" aria-hidden="true">
+          <defs><linearGradient id="icon" x2=".15" y2="1"><stop stop-color="#4cb8ff"/><stop offset="1" stop-color="#005ae8"/></linearGradient></defs>
+          <rect width="36" height="36" rx="10" fill="url(#icon)"/>
+          <path d="M10 10 18 19 26 10M18 19v8" fill="none" stroke="white" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>Yuuri-EDA
+      </span>
+      <div class="links">
+        <a class="github" href="https://github.com/nguyenminhhieu19nht/Yuuri-EDA">GitHub ↗</a>
+        <nav class="switch" aria-label="Ngôn ngữ / Language"><a href="#vi" hreflang="vi">Tiếng Việt</a><a href="#en" hreflang="en">English</a></nav>
+      </div>
+    </div>
   </header>
   <main>
-    <section id="en" aria-labelledby="en-title">
-      <h2 id="en-title">Private image-to-image editing on your own GPU</h2>
-      <p><strong>Your core service is image-to-image.</strong> Echapic Art edits a photo you already have: keep the subject's identity and fine detail, paint a region to inpaint, expand the frame to outpaint, and match colour in CIELAB so the edit blends into the original. SAM 3.1, BiRefNet, text-to-image and the VLM planner are supporting tools.</p>
-      <p><strong>Private by architecture.</strong> Most AI editors ask you to upload a photo to their servers. Echapic Art keeps the model and the image on your PC: no cloud account, no per-image credit, and no third-party image API in the default setup.</p>
-      <ul>
-        <li><strong>On your PC:</strong> the editor, ComfyUI, Qwen Image 2.1, SAM 3.1 and BiRefNet run locally on a compatible NVIDIA GPU.</li>
-        <li><strong>Offline after setup:</strong> the first install and model download need Internet; day-to-day editing does not.</li>
-        <li><strong>Phone access, still local:</strong> the phone sends a request and the selected image to your PC over a private Tailscale link, unlocking with the Token Lock or a saved password when one is enabled. The PC does the work and stores the result. The model does <em>not</em> run on the phone.</li>
-        <li><strong>Four modes:</strong> Manual, Direct, Automatic and Text-to-Image — one badge, one mental model, with image-to-image in Manual, Direct and Automatic.</li>
-      </ul>
-      <p><a href="https://github.com/nguyenminhhieu19nht/Echapic-Art/blob/main/docs/PRODUCT.md">Product guide</a> · <a href="https://github.com/nguyenminhhieu19nht/Echapic-Art/blob/main/docs/SETUP.md">Setup</a> · <a href="https://github.com/nguyenminhhieu19nht/Echapic-Art/blob/main/docs/FEATURES.md">Features</a> · <a href="https://github.com/nguyenminhhieu19nht/Echapic-Art/blob/main/docs/UI.md">Interface</a> · <a href="https://github.com/nguyenminhhieu19nht/Echapic-Art/blob/main/SECURITY.md">Security</a></p>
-      <p class="note"><strong>Remote access:</strong> Echapic Art v1.0.5 ships Token Lock and Password Lock, both off by default. Turn one on in Settings when the editor must be reachable from another device; both add rate limits, but ComfyUI core still has no login. Use Tailscale Serve only, never Funnel or port forwarding. Anyone who reaches an uncovered route can read images, submit jobs and run Python through custom nodes.</p>
+    <section class="hero">
+      <div class="wrap intro">
+        <div class="copy">
+          <p class="eyebrow">Yuuri-EDA &nbsp;·&nbsp; v2.0.0-beta</p>
+          <div lang="vi">
+            <h1>Ảnh của bạn.<br><strong>Bạn chọn<br>điều thay đổi.</strong></h1>
+            <p class="lead">Chọn một bức ảnh hoặc tạo ảnh từ văn bản. Cân sáng trong trình duyệt, rồi tô vùng bạn muốn Qwen vẽ lại trên PC.</p>
+            <div class="actions"><a class="primary" href="https://github.com/nguyenminhhieu19nht/Yuuri-EDA/blob/main/docs/SETUP.md">Cài trên Windows</a><a class="more" href="https://github.com/nguyenminhhieu19nht/Yuuri-EDA/blob/main/docs/UI.md">Xem giao diện</a></div>
+          </div>
+          <div lang="en">
+            <h1>Your photo.<br><strong>You choose<br>what changes.</strong></h1>
+            <p class="lead">Choose a photo or create one from text. Balance the light in your browser, then paint the area you want Qwen to redraw on your PC.</p>
+            <div class="actions"><a class="primary" href="https://github.com/nguyenminhhieu19nht/Yuuri-EDA/blob/main/docs/SETUP.md#english">Set up on Windows</a><a class="more" href="https://github.com/nguyenminhhieu19nht/Yuuri-EDA/blob/main/docs/UI.md#english">Explore the editor</a></div>
+          </div>
+        </div>
+        <div class="device-stage">
+          <svg class="halo" viewBox="0 0 800 800" aria-hidden="true">
+            <defs>
+              <radialGradient id="light"><stop stop-color="#a9d8ff"/><stop offset="1" stop-color="#d6eeff" stop-opacity="0"/></radialGradient>
+              <linearGradient id="edge" x2=".9" y2=".4"><stop stop-color="#fff"/><stop offset=".45" stop-color="#54b3ff"/><stop offset="1" stop-color="#006aff" stop-opacity=".12"/></linearGradient>
+            </defs>
+            <circle fill="url(#light)" cx="400" cy="400" r="400"/>
+            <g transform="rotate(-32 400 400)" stroke="url(#edge)" fill="none">
+              <ellipse cx="400" cy="400" rx="365" ry="190" stroke-width="2"/>
+              <ellipse cx="400" cy="400" rx="346" ry="204"/>
+              <ellipse cx="400" cy="400" rx="328" ry="219"/>
+            </g>
+          </svg>
+          <a class="phone" href="images/editor-mobile.png">
+            <div class="display"><img src="images/editor-mobile.png" alt="Yuuri-EDA" fetchpriority="high"></div>
+          </a>
+        </div>
+      </div>
     </section>
-
-    <section id="vi" lang="vi" aria-labelledby="vi-title">
-      <h2 id="vi-title">Chỉnh sửa image-to-image riêng tư trên GPU của bạn</h2>
-      <p><strong>Dịch vụ cốt lõi là image-to-image.</strong> Echapic Art chỉnh sửa một ảnh bạn đã có: giữ danh tính và chi tiết của chủ thể, tô vùng để inpaint, mở rộng khung để outpaint, và khớp màu trong CIELAB để kết quả hòa vào ảnh gốc. SAM 3.1, BiRefNet, tạo ảnh từ văn bản và VLM planner là công cụ hỗ trợ.</p>
-      <p><strong>Riêng tư từ kiến trúc.</strong> Phần lớn trình chỉnh sửa AI bắt bạn tải ảnh lên máy chủ của họ. Echapic Art giữ model và ảnh trên chính máy tính của bạn: không tài khoản cloud, không credit theo lượt, và mặc định không gọi API tạo ảnh của bên thứ ba.</p>
-      <ul>
-        <li><strong>Trên PC của bạn:</strong> giao diện, ComfyUI, Qwen Image 2.1, SAM 3.1 và BiRefNet chạy cục bộ trên GPU NVIDIA tương thích.</li>
-        <li><strong>Ngoại tuyến sau khi cài:</strong> lần cài đặt và tải model đầu tiên cần Internet; chỉnh ảnh hằng ngày thì không.</li>
-        <li><strong>Truy cập từ điện thoại vẫn là cục bộ:</strong> điện thoại gửi yêu cầu và ảnh đã chọn đến PC qua Tailscale riêng, mở khoá bằng Khóa Token hoặc password đã lưu khi bật. PC xử lý và lưu kết quả. Model <em>không</em> chạy trên điện thoại.</li>
-        <li><strong>Bốn chế độ:</strong> Thủ công, Trực tiếp, Tự động và Tạo từ văn bản — một huy hiệu, một cách hiểu; image-to-image nằm trong Thủ công, Trực tiếp và Tự động.</li>
-      </ul>
-      <p><a href="https://github.com/nguyenminhhieu19nht/Echapic-Art/blob/main/docs/PRODUCT.md">Hướng dẫn sản phẩm</a> · <a href="https://github.com/nguyenminhhieu19nht/Echapic-Art/blob/main/docs/SETUP.md">Cài đặt</a> · <a href="https://github.com/nguyenminhhieu19nht/Echapic-Art/blob/main/docs/FEATURES.md">Tính năng</a> · <a href="https://github.com/nguyenminhhieu19nht/Echapic-Art/blob/main/docs/UI.md">Giao diện</a> · <a href="https://github.com/nguyenminhhieu19nht/Echapic-Art/blob/main/SECURITY.md">Bảo mật</a></p>
-      <p class="note"><strong>Truy cập từ xa:</strong> Echapic Art v1.0.5 có Khóa Token và Khóa Password, cả hai mặc định tắt. Bật một trong hai trong Cài đặt khi cần truy cập từ thiết bị khác; cả hai đều thêm rate-limit, nhưng ComfyUI lõi vẫn không có đăng nhập. Chỉ dùng Tailscale Serve, không Funnel, không mở cổng. Ai vào được route ngoài phạm vi có thể đọc ảnh, gửi job và chạy Python qua custom node.</p>
+    <section class="section profiles">
+      <div class="wrap">
+        <div lang="vi">
+          <h2>Bạn muốn đổi <strong>bao nhiêu?</strong></h2>
+          <p class="lead">Trong chế độ Thủ công, chọn một trong ba mức để đặt độ mạnh và các khóa cho ảnh. Bạn có thể tinh chỉnh thêm trước khi vẽ.</p>
+        </div>
+        <div lang="en">
+          <h2>How much <strong>should change?</strong></h2>
+          <p class="lead">In Manual mode, choose one of three profiles to set the strength and locks for your photo. Fine-tune them before you render.</p>
+        </div>
+        <div class="levels">
+          <article><b>40%</b>
+            <div lang="vi"><h3>Tinh chỉnh</h3><p>Khóa chủ thể và bố cục.</p></div>
+            <div lang="en"><h3>Retouch</h3><p>Lock the subject and layout.</p></div>
+          </article>
+          <article><b>66%</b>
+            <div lang="vi"><h3>Đổi chất liệu</h3><p>Chỉ khóa chủ thể.</p></div>
+            <div lang="en"><h3>Restyle</h3><p>Lock only the subject.</p></div>
+          </article>
+          <article><b>88%</b>
+            <div lang="vi"><h3>Sáng tạo</h3><p>Mở cả hai khóa.</p></div>
+            <div lang="en"><h3>Reimagine</h3><p>Release both locks.</p></div>
+          </article>
+        </div>
+        <a lang="vi" class="more" href="https://github.com/nguyenminhhieu19nht/Yuuri-EDA/blob/main/docs/FEATURES.md">Khám phá các công cụ</a>
+        <a lang="en" class="more" href="https://github.com/nguyenminhhieu19nht/Yuuri-EDA/blob/main/docs/FEATURES.md#english">Explore the tools</a>
+      </div>
     </section>
-
-    <section id="zh" lang="zh" aria-labelledby="zh-title">
-      <h2 id="zh-title">在你自己的 GPU 上私密进行图像到图像修图</h2>
-      <p><strong>核心服务是图像到图像。</strong>Echapic Art 编辑你已有的照片：保留主体身份与细节，涂抹区域局部重绘，扩展画幅扩图，并在 CIELAB 中匹配颜色让结果融入原图。SAM 3.1、BiRefNet、文字生成图片与 VLM 规划是辅助工具。</p>
-      <p><strong>架构即隐私。</strong>大多数 AI 修图工具要求把照片上传到服务器。Echapic Art 把模型和图片都留在你的 PC：没有云账号、不按张收费，默认配置也不调用第三方图片 API。</p>
-      <ul>
-        <li><strong>在你的 PC 上：</strong>编辑器、ComfyUI、Qwen Image 2.1、SAM 3.1 与 BiRefNet 都在兼容的 NVIDIA GPU 上本地运行。</li>
-        <li><strong>安装后离线：</strong>首次安装与下载模型需要网络；日常修图不需要。</li>
-        <li><strong>手机访问仍是本地：</strong>手机通过私有 Tailscale 把请求和所选图片发到 PC，开启时用令牌锁或已保存密码解锁。PC 处理并保存结果。模型<em>不</em>在手机上运行。</li>
-        <li><strong>四种模式：</strong>手动、直接、自动、文字生成——一个徽标，一种心智模型；图像到图像位于手动、直接与自动模式。</li>
-      </ul>
-      <p><a href="https://github.com/nguyenminhhieu19nht/Echapic-Art/blob/main/docs/PRODUCT.md">产品指南</a> · <a href="https://github.com/nguyenminhhieu19nht/Echapic-Art/blob/main/docs/SETUP.md">安装</a> · <a href="https://github.com/nguyenminhhieu19nht/Echapic-Art/blob/main/docs/FEATURES.md">功能</a> · <a href="https://github.com/nguyenminhhieu19nht/Echapic-Art/blob/main/docs/UI.md">界面</a> · <a href="https://github.com/nguyenminhhieu19nht/Echapic-Art/blob/main/SECURITY.md">安全</a></p>
-      <p class="note"><strong>远程访问：</strong>Echapic Art v1.0.5 提供令牌锁与密码锁，二者默认关闭。需要从其他设备访问时在设置中开启任一锁；两者都会增加限流，但 ComfyUI 核心仍没有登录。只用 Tailscale Serve，不要 Funnel 或端口转发。能访问未覆盖路由的人可以读取图片、提交任务并通过自定义节点执行 Python。</p>
+    <section class="wrap section detail">
+      <div lang="vi"><h2>Màu của ảnh này.<br><strong>Chất liệu từ ảnh khác.</strong></h2></div>
+      <div lang="en"><h2>Colour from one photo.<br><strong>Texture from another.</strong></h2></div>
+      <div class="notes" lang="vi">
+        <article><h3>Mỗi ảnh một vai trò</h3><p>Trong Ghép ảnh, đặt ảnh muốn sửa lên đầu. Chọn Bảng màu cho ảnh thứ hai và Chất liệu cho ảnh thứ ba. Tô lên chiếc cốc để thử một lớp men mới.</p></article>
+        <article><h3>Bạn chọn ảnh cho VLM xem</h3><p>Qwen Image 2.1 dùng các ảnh tham chiếu để vẽ. Nếu muốn mô hình thị giác–ngôn ngữ (VLM) xem thêm ảnh khi lập kế hoạch, hãy bật tùy chọn riêng. Số ảnh phụ thuộc vào bộ nhớ.</p></article>
+        <article><h3>Chỉnh từ điện thoại</h3><p>Mở <code>/mobile</code> qua Tailscale Serve trên mạng riêng. Điện thoại gửi ảnh và yêu cầu đến PC để xử lý. Giữ ComfyUI trên <code>127.0.0.1</code>.</p></article>
+        <a class="more" href="https://github.com/nguyenminhhieu19nht/Yuuri-EDA/blob/main/docs/PRODUCT.md">Thử đổi màu cốc</a>
+      </div>
+      <div class="notes" lang="en">
+        <article><h3>Give each image a role</h3><p>In Combine images, put the photo to edit first. Pick Palette for the second image and Texture for the third. Paint over the mug to try a new glaze.</p></article>
+        <article><h3>Choose whether the VLM sees more</h3><p>Qwen Image 2.1 uses references to draw. Opt in separately if you want the vision-language model (VLM) to see extra images during planning. Available memory limits how many it can use.</p></article>
+        <article><h3>Edit from your phone</h3><p>Open <code>/mobile</code> through Tailscale Serve on your private network. Your phone sends the photo and request to your PC for processing. Keep ComfyUI on <code>127.0.0.1</code>.</p></article>
+        <a class="more" href="https://github.com/nguyenminhhieu19nht/Yuuri-EDA/blob/main/docs/PRODUCT.md#english">Try recolouring a mug</a>
+      </div>
     </section>
   </main>
-  <footer>
-    <p>This is a documentation page, not the editor. <span lang="vi">Đây là trang giới thiệu, không phải ứng dụng chỉnh ảnh.</span> <span lang="zh">这是介绍页，不是编辑器本身。</span></p>
-    <p><a href="https://github.com/nguyenminhhieu19nht/Echapic-Art">GitHub repository</a> · <a href="https://github.com/nguyenminhhieu19nht/Echapic-Art/releases">Releases</a></p>
+  <footer class="wrap">
+    <strong>Yuuri-EDA · v2.0.0-beta</strong>
+    <nav class="links" aria-label="Liên kết / Links">
+      <a href="https://github.com/nguyenminhhieu19nht/Yuuri-EDA">GitHub ↗</a>
+      <a href="https://github.com/nguyenminhhieu19nht/Yuuri-EDA/blob/main/SECURITY.md"><span lang="vi">Bảo mật</span><span lang="en">Security</span></a>
+      <a href="https://github.com/nguyenminhhieu19nht/Yuuri-EDA/issues"><span lang="vi">Góp ý</span><span lang="en">Feedback</span></a>
+    </nav>
   </footer>
+  <script>
+    function updateLanguage() {
+      const english = location.hash === '#en';
+      document.documentElement.lang = english ? 'en' : 'vi';
+      document.querySelector('.phone img').alt = english ? 'Open the Yuuri-EDA mobile screenshot' : 'Mở ảnh chụp Yuuri-EDA trên điện thoại';
+      for (const link of document.querySelectorAll('.switch a')) {
+        link.setAttribute('aria-current', link.hreflang === document.documentElement.lang ? 'true' : 'false');
+      }
+    }
+    updateLanguage();
+    addEventListener('hashchange', updateLanguage);
+  </script>
 </body>
 </html>

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Echapic Art cross-platform launcher (v1.0.4-beta).
+"""Yuuri-EDA cross-platform launcher (v2.0.0-beta).
 
-This helper is provided for macOS and Linux. The tested path for this release
-is Windows Portable + python_embeded, so treat this script as a starting point.
+Windows Portable setup and startup share the node deployment code with the
+experimental macOS/Linux helper.
 
 Examples:
-    python3 launcher.py --check
+    python3 launcher.py --sync-nodes --check
     python3 launcher.py --detect
     python3 launcher.py --write-config
     python3 launcher.py
@@ -21,8 +21,10 @@ import os
 import platform
 import secrets
 import shutil
+import stat
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.request
 import webbrowser
@@ -30,11 +32,25 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
+VERSION = "2.0.0-beta"
 WINDOWS_RUNTIME = ROOT / "ComfyUI_windows_portable" / "ComfyUI"
 POSIX_RUNTIME = ROOT / "ComfyUI"
+# Only ship runtime files. Never mirror the developer's data, tests or backups.
+# Put entry points last so an upgrade installs their dependencies first.
+NODE_FILES = {
+    "local_mobile_editor": (
+        "batch.py", "edit_policy.py", "knowledge.py", "records.py", "security.py",
+        "storage.py", "tools.py", "workflow.json", "icons/icon-192.png",
+        "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/lake.webp", "manifest.webmanifest",
+        "sw.js", "style.css", "zh.js", "app.js", "interface.js", "develop.js",
+        "develop.css", "studio.js", "studio.css", "index.html", "__init__.py",
+    ),
+    "local_clipboard": ("js/clipboard.js", "__init__.py"),
+}
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8188
 CONFIG_PATH = ROOT / "editor-config.json"
+EXPLICIT_RUNTIME: Path | None = None
 OLLAMA_URL = "http://127.0.0.1:11434/api/tags"
 
 # tier -> (resolution, speed). The tier boundaries are intentionally generous:
@@ -195,7 +211,7 @@ def detect_hardware() -> dict:
     """Build the full hardware snapshot printed by --detect."""
     gpu = detect_gpu()
     ram_gb = detect_ram_gb()
-    disk_gb = detect_disk_gb()
+    disk_gb = detect_disk_gb(runtime_dir() or ROOT)
     tier = tier_for((gpu or {}).get("vram_gb"))
     snapshot = {
         "platform": f"{platform.system()} {platform.release()}",
@@ -213,28 +229,32 @@ def detect_hardware() -> dict:
 
 def load_editor_config() -> dict:
     try:
-        with CONFIG_PATH.open("r", encoding="utf-8") as handle:
+        with CONFIG_PATH.open("r", encoding="utf-8-sig") as handle:
             data = json.load(handle)
-    except (OSError, ValueError):
+    except FileNotFoundError:
         return {}
-    return data if isinstance(data, dict) else {}
+    except ValueError:
+        raise ValueError("Invalid editor-config.json. Fix or back it up before running setup.") from None
+    if not isinstance(data, dict):
+        raise ValueError("Expected an object in editor-config.json. File left unchanged.")
+    return data
+
+
+def token_path() -> Path | None:
+    runtime = runtime_dir()
+    if not runtime:
+        return None
+    return node_path(runtime / "custom_nodes", Path("local_mobile_editor/data/auth-token.txt"))
 
 
 def runtime_auth_token() -> str | None:
-    """Read the token the running server already uses, if it exists.
-
-    The server generates ``data/auth-token.txt`` on first start. Reusing it keeps
-    ``editor-config.json`` in sync so the documented token actually works.
-    """
-    for runtime in (WINDOWS_RUNTIME, POSIX_RUNTIME):
-        token_file = runtime / "custom_nodes" / "local_mobile_editor" / "data" / "auth-token.txt"
-        try:
-            token = token_file.read_text(encoding="utf-8").strip()
-        except OSError:
-            continue
-        if token:
-            return token
-    return None
+    path = token_path()
+    if path is None:
+        return None
+    try:
+        return path.read_text(encoding="utf-8").strip() or None
+    except FileNotFoundError:
+        return None
 
 
 def build_editor_config(
@@ -260,13 +280,14 @@ def build_editor_config(
     config = dict(existing)
     config.update(
         {
-            "version": "1.0.4-beta",
+            "version": VERSION,
             "tier": chosen_tier,
             "resolution": resolution,
             "speed": speed,
-            "auth_token": auth_token
+            "auth_token": runtime_auth_token()
+            or auth_token
+            or os.environ.get("YUURI_EDA_AUTH_TOKEN")
             or os.environ.get("ECHAPIC_AUTH_TOKEN")
-            or runtime_auth_token()
             or existing.get("auth_token")
             or secrets.token_urlsafe(18),
             "created": existing.get("created")
@@ -283,68 +304,136 @@ def write_editor_config(
     auth_token: str | None = None,
 ) -> dict:
     config = build_editor_config(hardware, tier=tier, auth_token=auth_token)
-    tmp = CONFIG_PATH.with_suffix(".json.tmp")
-    with tmp.open("w", encoding="utf-8", newline="\n") as handle:
-        json.dump(config, handle, indent=2, ensure_ascii=False)
-        handle.write("\n")
-    tmp.replace(CONFIG_PATH)
+    # Seed a new install only. The node reads this file directly, not the config.
+    path = token_path()
+    if path and not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w", encoding="utf-8") as out:
+            out.write(config["auth_token"] + "\n")
+    fd, name = tempfile.mkstemp(dir=CONFIG_PATH.parent)
+    tmp = Path(name)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            json.dump(config, handle, indent=2, ensure_ascii=False)
+            handle.write("\n")
+        tmp.replace(CONFIG_PATH)
+    finally:
+        tmp.unlink(missing_ok=True)
     return config
 
 
-def print_detect() -> int:
-    print(json.dumps(detect_hardware(), indent=2, ensure_ascii=False))
-    return 0
+def is_link(path: Path) -> bool:
+    # Windows junctions are reparse points, including on Python before 3.12.
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        return False
+    return stat.S_ISLNK(info.st_mode) or bool(getattr(info, "st_file_attributes", 0) & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x400))
+
+
+def node_path(root: Path, relative: Path) -> Path:
+    path = root.parent
+    for part in (root.name, *relative.parts):
+        path /= part
+        if is_link(path):
+            raise ValueError(f"Refusing to follow a linked node path: {path}")
+    return path
+
+
+def node_changes(runtime: Path) -> list[tuple[Path, Path]]:
+    """Preflight the entire release before replacing any installed files."""
+    source = ROOT / "custom_nodes"
+    target = runtime / "custom_nodes"
+    changes = []
+    for name, files in NODE_FILES.items():
+        for filename in files:
+            rel = Path(name) / filename
+            src = node_path(source, rel)
+            dst = node_path(target, rel)
+            if not src.is_file() or not src.stat().st_size:
+                raise ValueError(f"Missing or empty release file: {src}. Restore the complete Yuuri-EDA v{VERSION} source.")
+            if dst.exists() and not dst.is_file():
+                raise ValueError(f"Expected a file at {dst}")
+            if not dst.is_file() or src.read_bytes() != dst.read_bytes():
+                changes.append((src, dst))
+    return changes
+
+
+def sync_nodes(runtime: Path) -> None:
+    changes = node_changes(runtime)
+    for src, dst in changes:
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile(dir=dst.parent, delete=False) as handle:
+            tmp = Path(handle.name)
+        try:
+            shutil.copyfile(src, tmp)
+            tmp.replace(dst)
+        finally:
+            tmp.unlink(missing_ok=True)
+    if changes:
+        print(f"Yuuri-EDA updated {len(changes)} node files. Restart any running server to reload them.", file=sys.stderr)
 
 
 def runtime_dir() -> Path | None:
-    for candidate in (WINDOWS_RUNTIME, POSIX_RUNTIME):
+    if EXPLICIT_RUNTIME:
+        return EXPLICIT_RUNTIME if (EXPLICIT_RUNTIME / "main.py").is_file() else None
+    candidates = (WINDOWS_RUNTIME, POSIX_RUNTIME) if os.name == "nt" else (POSIX_RUNTIME,)
+    for candidate in candidates:
         if (candidate / "main.py").is_file():
             return candidate
     return None
 
 
 def python_for(runtime: Path) -> str:
-    if platform.system() == "Windows":
-        embedded = ROOT / "ComfyUI_windows_portable" / "python_embeded" / "python.exe"
-        if embedded.is_file():
-            return str(embedded)
+    if runtime == WINDOWS_RUNTIME and os.name == "nt":
+        return str(runtime.parent / "python_embeded" / "python.exe")
+    venv = runtime / "venv" / "bin" / "python"
+    if venv.is_file():
+        return str(venv)
     return sys.executable
 
 
 def check(runtime: Path | None) -> int:
-    print(f"Echapic Art launcher | {platform.system()} {platform.release()} | Python {platform.python_version()}")
+    print(f"Yuuri-EDA v{VERSION} | {platform.system()} {platform.release()} | Python {platform.python_version()}")
     print(f"Repository: {ROOT}")
     if not runtime:
         print("Runtime: NOT FOUND")
-        print("  Windows: run .\\prepare-runtime.ps1")
-        print("  macOS/Linux: run ./install.sh, or place ComfyUI in ./ComfyUI")
+        print("  Windows: run Setup-Yuuri-EDA.bat")
+        print("  macOS/Linux: run bash install.sh, or place ComfyUI in ./ComfyUI")
         return 1
     print(f"Runtime: {runtime}")
-    main_py = runtime / "main.py"
-    print(f"main.py: {'OK' if main_py.is_file() else 'MISSING'}")
-    custom = runtime / "custom_nodes" / "local_mobile_editor"
-    print(f"custom node: {'OK' if custom.is_dir() else 'MISSING (copy custom_nodes/local_mobile_editor)'}")
+    ok = Path(python_for(runtime)).is_file()
+    print(f"Runtime Python: {'OK' if ok else 'MISSING'}")
+    changes = node_changes(runtime)
+    for node in NODE_FILES:
+        folder = runtime / "custom_nodes" / node
+        stale = [str(dst.relative_to(folder)) for _, dst in changes if folder in dst.parents]
+        print(f"{node}: " + (f"run --sync-nodes ({', '.join(stale)})" if stale else "OK"))
+    ok = ok and not changes
     models = runtime / "models"
     for name, rel, size in (
-        ("Qwen turbo", "diffusion_models/qwen_image_2.1_turbo_int8_convrot.safetensors", None),
-        ("VAE", "vae/qwen_image_2.1_vae_bf16.safetensors", None),
-        ("Text encoder", "text_encoders/qwen3vl_8b_int8_convrot.safetensors", None),
+        ("Qwen turbo", "diffusion_models/qwen_image_2.1_turbo_int8_convrot.safetensors", 7256787829),
+        ("VAE", "vae/qwen_image_2.1_vae_bf16.safetensors", 675509688),
+        ("Text encoder", "text_encoders/qwen3vl_8b_int8_convrot.safetensors", 9350798360),
         ("SAM 3.1", "diffusion_models/sam3.1_multiplex_fp16.safetensors", None),
         ("BiRefNet", "background_removal/birefnet.safetensors", None),
         ("ControlNet", "model_patches/qwen_image_canny_diffsynth_controlnet.safetensors", None),
     ):
         path = models / rel
         state = "OK" if path.is_file() else "missing"
+        if size and (not path.is_file() or path.stat().st_size != size):
+            ok = False
+            state = "missing or incomplete"
         print(f"  {name:14} {state}  ({rel})")
-    print("ControlNet is installed but disabled while ComfyUI 0.45.0 has the Wan21 5D/4D bug.")
+    print("ControlNet is optional and disabled on ComfyUI 0.45.0.")
     print("Remote access: use Tailscale Serve only; never Funnel or port forwarding.")
-    return 0
+    return 0 if ok else 1
 
 
-def wait_for_server(host: str, port: int, timeout: float = 90.0) -> bool:
+def wait_for_server(process, host: str, port: int, timeout: float = 90.0) -> bool:
     url = f"http://{host}:{port}/system_stats"
     deadline = time.time() + timeout
-    while time.time() < deadline:
+    while time.time() < deadline and process.poll() is None:
         try:
             with urllib.request.urlopen(url, timeout=2) as response:
                 if response.status == 200:
@@ -355,12 +444,15 @@ def wait_for_server(host: str, port: int, timeout: float = 90.0) -> bool:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Launch Echapic Art / ComfyUI.")
+    global EXPLICIT_RUNTIME
+    parser = argparse.ArgumentParser(description=f"Launch Yuuri-EDA v{VERSION} / ComfyUI.")
+    parser.add_argument("--runtime", type=Path, help="explicit ComfyUI folder containing main.py")
+    parser.add_argument("--sync-nodes", action="store_true", help="update bundled node code and exit")
     parser.add_argument("--check", action="store_true", help="print the environment and exit")
     parser.add_argument("--detect", action="store_true", help="print a hardware snapshot as JSON and exit")
     parser.add_argument("--write-config", action="store_true", help="write/merge editor-config.json and exit")
     parser.add_argument("--tier", choices=sorted(TIER_PROFILES), help="override the auto-detected tier")
-    parser.add_argument("--auth-token", help="override the editor auth token (default: keep or generate)")
+    parser.add_argument("--auth-token", help=argparse.SUPPRESS)  # legacy; prefer YUURI_EDA_AUTH_TOKEN
     parser.add_argument("--host", default=DEFAULT_HOST, help="listen address (default 127.0.0.1)")
     parser.add_argument("--port", type=int, default=DEFAULT_PORT, help="listen port (default 8188)")
     parser.add_argument("--no-browser", action="store_true", help="do not open the editor")
@@ -368,42 +460,68 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--extra", nargs=argparse.REMAINDER, help="extra arguments for ComfyUI main.py")
     args = parser.parse_args(argv)
 
+    EXPLICIT_RUNTIME = args.runtime.resolve() if args.runtime else None
+    if EXPLICIT_RUNTIME:
+        if not (EXPLICIT_RUNTIME / "main.py").is_file():
+            parser.error("--runtime must point at a ComfyUI directory containing main.py")
+
     if args.detect or args.write_config:
         hardware = detect_hardware()
         if args.write_config:
             config = write_editor_config(hardware, tier=args.tier, auth_token=args.auth_token)
-            hardware = dict(hardware, config_path=str(CONFIG_PATH), config=config)
-        print(json.dumps(hardware, indent=2, ensure_ascii=False))
+            summary = {key: config[key] for key in ("version", "tier", "resolution", "speed")}
+            hardware = dict(hardware, config_path=str(CONFIG_PATH), config=summary)
+        print(json.dumps(hardware, indent=2))
         return 0
 
     runtime = runtime_dir()
+    if args.sync_nodes:
+        if not runtime:
+            print("ComfyUI runtime not found. Run Setup-Yuuri-EDA.bat first.")
+            return 1
+        sync_nodes(runtime)
+        if not args.check:
+            return 0
     if args.check:
         return check(runtime)
     if not runtime:
-        print("ComfyUI runtime not found. Run .\\prepare-runtime.ps1 (Windows) or ./install.sh (macOS/Linux).")
+        print("ComfyUI runtime not found. Run Setup-Yuuri-EDA.bat (Windows) or bash install.sh (macOS/Linux).")
         return 1
 
     python = python_for(runtime)
-    command = [python, "-s", str(runtime / "main.py"), "--listen", args.host, "--port", str(args.port)]
+    is_portable = runtime == WINDOWS_RUNTIME and os.name == 'nt'
+    if is_portable and args.host == DEFAULT_HOST and args.port == DEFAULT_PORT and not args.extra:
+        command = [python, "-s", str(ROOT / "open-comfyui.py")]
+        if args.console:
+            command.append("--console")
+        if args.no_browser:
+            command.append("--check-only")
+        return subprocess.call(command, cwd=ROOT)
+    sync_nodes(runtime)
+    command = [python, "-s", str(runtime / "main.py"), "--disable-auto-launch", "--listen", args.host, "--port", str(args.port)]
+    if is_portable:
+        command.append("--windows-standalone-build")
     if args.extra:
         command.extend(args.extra)
-    print("Starting:", " ".join(command))
     print("Stop with Ctrl+C. The editor will be at http://%s:%d/mobile" % (args.host, args.port))
 
     process = subprocess.Popen(command, cwd=str(runtime))
     try:
-        if not args.no_browser and wait_for_server(args.host, args.port):
+        if not args.no_browser and wait_for_server(process, args.host, args.port):
             webbrowser.open(f"http://{args.host}:{args.port}/mobile")
-        if not args.console:
-            process.wait()
+        process.wait()
     except KeyboardInterrupt:
         process.terminate()
         try:
             process.wait(timeout=10)
         except subprocess.TimeoutExpired:
             process.kill()
+            process.wait()
     return process.returncode or 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except (OSError, ValueError) as error:
+        sys.exit(f"Yuuri-EDA: {error}")

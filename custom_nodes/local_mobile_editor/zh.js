@@ -1,9 +1,9 @@
-/* Echapic Art — 中文界面词典 (v1.0.6)
+/* Yuuri-EDA — 中文界面词典 (v1.0.6)
    Keys are the English source strings already used by index.html / app.js.
    Missing keys fall back to English, so the UI never breaks. */
 window.ECL_ZH = {
   "AI photo editor": "AI 修图",
-  "Echapic Art · AI photo editor": "Echapic Art · AI 修图",
+  "Yuuri-EDA · AI Image Studio": "Yuuri-EDA · AI 修图",
   "Editing mode": "编辑模式",
   "Separate edits": "逐张处理",
   "Combine images": "合成图片",
@@ -275,7 +275,7 @@ window.ECL_ZH = {
   "Delete all history and temporary data": "删除全部历史与临时数据",
   "Clear tabs": "清除标签",
   "Reset settings": "重置设置",
-  "Only this browser stores these settings. Echapic Art v1.0.3.": "这些设置只保存在此浏览器。Echapic Art v1.0.3。",
+  "Only this browser stores these settings. Yuuri-EDA v1.0.3.": "这些设置只保存在此浏览器。Yuuri-EDA v1.0.3。",
   "Delete all history and temporary data?": "删除全部历史与临时数据？",
   "This removes the run journal, issue reports, editor temp uploads on the server, mask drafts in IndexedDB and the saved tabs in this browser. Your own files on disk are not touched.": "将删除运行日志、问题报告、服务器上的临时上传、IndexedDB 遮罩草稿和此浏览器保存的标签。磁盘上的原始文件不受影响。",
   "This cannot be undone.": "此操作无法撤销。",
@@ -475,7 +475,7 @@ window.ECL_ZH = {
   "This server is reachable from another device, so it needs your access token.": "此服务器可从其他设备访问，因此需要访问令牌。",
   "Access token": "访问令牌",
   "Paste the token shown in the ComfyUI console": "粘贴 ComfyUI 控制台中显示的令牌",
-  "Find it in the console window where ComfyUI started: [Echapic Art] Mobile access token. It is also stored in custom_nodes/local_mobile_editor/data/auth-token.txt.": "在启动 ComfyUI 的控制台窗口中查找：[Echapic Art] Mobile access token。它也保存在 custom_nodes/local_mobile_editor/data/auth-token.txt。",
+  "Find it in the console window where ComfyUI started: [Yuuri-EDA] Mobile access token. It is also stored in custom_nodes/local_mobile_editor/data/auth-token.txt.": "在启动 ComfyUI 的控制台窗口中查找：[Yuuri-EDA] Mobile access token。它也保存在 custom_nodes/local_mobile_editor/data/auth-token.txt。",
   "Unlock": "解锁",
   "Checking…": "正在检查…",
   "That token is wrong. Check the token in the ComfyUI console window.": "令牌不正确。请检查 ComfyUI 控制台窗口中的令牌。",
@@ -511,7 +511,7 @@ window.ECL_ZH = {
   "Copy token": "复制令牌",
   "Copy #token= link": "复制 #token= 链接",
   "Token file:": "令牌文件：",
-  "The token is also printed once at startup as [Echapic Art] Mobile access token and can be fixed with LCIM_AUTH_TOKEN.": "令牌也会在启动时以 [Echapic Art] Mobile access token 打印一次，并可用 LCIM_AUTH_TOKEN 固定。",
+  "The token is also printed once at startup as [Yuuri-EDA] Mobile access token and can be fixed with LCIM_AUTH_TOKEN.": "令牌也会在启动时以 [Yuuri-EDA] Mobile access token 打印一次，并可用 LCIM_AUTH_TOKEN 固定。",
   "Open this PC link directly: http://127.0.0.1:8188/mobile (loopback is exempt by default).": "直接在本机打开：http://127.0.0.1:8188/mobile（回环默认免令牌）。",
   "Unlock link:": "解锁链接：",
   "If you lose it": "如果丢失",
@@ -554,8 +554,8 @@ window.ECL_ZH = {
   "Could not copy.": "复制失败。",
   "Link copied.": "链接已复制。",
   "That password is wrong. Try again or use the token.": "密码不正确。请重试或使用令牌。",
-  "Only this browser stores these settings. Echapic Art v1.0.5.": "这些设置仅保存在当前浏览器。Echapic Art v1.0.5。",
-  "Only this browser stores these settings. Echapic Art v1.0.6.": "这些设置仅保存在当前浏览器。Echapic Art v1.0.6。",
+  "Only this browser stores these settings. Yuuri-EDA v1.0.5.": "这些设置仅保存在当前浏览器。Yuuri-EDA v1.0.5。",
+  "Only this browser stores these settings. Yuuri-EDA v1.0.6.": "这些设置仅保存在当前浏览器。Yuuri-EDA v1.0.6。",
   "ComfyUI core has no login. Turning the lock off means anyone who reaches port 8188 or your Tailscale Serve link can submit workflows (RCE risk). Keep Tailscale ACLs / device approval on and run Remote-Access-Off.bat when finished.": "ComfyUI 核心没有登录。关闭锁意味着任何能访问 8188 端口或你的 Tailscale Serve 链接的人都可以提交工作流（RCE 风险）。请保持 Tailscale ACL / 设备审批开启，并在用完后运行 Remote-Access-Off.bat。",
   "Turning the password lock off with no token lock leaves port 8188 open to anyone who can reach it. ComfyUI core has no login; keep Tailscale ACLs on and run Remote-Access-Off.bat when finished.": "在没有令牌锁时关闭密码锁，会让任何能访问 8188 端口的人进入。ComfyUI 核心没有登录；请保持 Tailscale ACL 开启，并在用完后运行 Remote-Access-Off.bat。"
 };

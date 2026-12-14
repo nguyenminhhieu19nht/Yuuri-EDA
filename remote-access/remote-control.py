@@ -3,6 +3,7 @@ import json
 import pathlib
 import subprocess
 import sys
+import urllib.request
 
 CLI = r'C:\Program Files\Tailscale\tailscale.exe'
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -33,6 +34,8 @@ def main():
         print('Remote ComfyUI disabled. Local ComfyUI remains available.')
         return
     state = json.loads(run('status', '--json'))
+    if any(config.get('AllowFunnel', {}).values()):
+        raise RuntimeError('Funnel is enabled. Review your Tailscale settings before sharing.')
     if state.get('BackendState') != 'Running':
         raise RuntimeError('Sign in and connect Tailscale first.')
     owner = (state.get('Self') or {}).get('UserID')
@@ -40,11 +43,16 @@ def main():
         if peer.get('UserID') != owner:
             raise RuntimeError('Tailnet has devices belonging to another account. Review access rules before sharing.')
     subprocess.run([sys.executable, str(ROOT / 'open-comfyui.py'), '--check-only'], check=True)
+    with urllib.request.urlopen(TARGET + '/mobile/config', timeout=12) as response:
+        if not json.load(response).get('auth', {}).get('enabled'):
+            raise RuntimeError('Enable a token or password in Yuuri-EDA Settings > Data > Security first.')
     print(run('serve', '--bg', '--https=443', TARGET))
     verified = json.loads(run('serve', 'status', '--json'))
     if any(verified.get('AllowFunnel', {}).values()):
         raise RuntimeError('Unexpected Funnel configuration. Review it before using this link.')
     print(run('serve', 'status'))
+    host = state['Self']['DNSName'].rstrip('.')
+    print(f'Open on your phone: https://{host}/mobile')
 
 if __name__ == '__main__':
     try:

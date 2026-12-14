@@ -1,44 +1,123 @@
 <!doctype html>
-<html lang="en">
+<html lang="vi">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f3f6f6">
+  <meta name="theme-color" content="#f5f5f7">
   <meta name="referrer" content="no-referrer">
   <link rel="manifest" href="/mobile/manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="/mobile/icons/icon-192.png">
   <link rel="apple-touch-icon" href="/mobile/icons/icon-192.png">
-  <title>Echapic Art · AI photo editor</title>
+  <title>Yuuri-EDA · AI Image Studio</title>
   <link rel="stylesheet" href="/mobile/style.css">
   <script src="/mobile/zh.js"></script>
   <script src="/mobile/app.js" defer></script>
+  <script src="/mobile/interface.js" defer></script>
+  <link rel="stylesheet" href="/mobile/develop.css">
+  <script src="/mobile/develop.js" defer></script>
+  <link rel="stylesheet" href="/mobile/studio.css">
+  <script src="/mobile/studio.js" defer></script>
 </head>
 <body>
+  <!-- https://github.com/lucide-icons/lucide/tree/main/icons
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+
+
+Feather-derived icons (MIT License)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+  -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-image-plus" viewBox="0 0 24 24"><path d="M16 5h6" /> <path d="M19 2v6" /> <path d="M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5" /> <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /> <circle cx="9" cy="9" r="2" /></symbol>
+    <symbol id="i-images" viewBox="0 0 24 24"><path d="m22 11-1.296-1.296a2.4 2.4 0 0 0-3.408 0L11 16" /> <path d="M4 8a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2" /> <circle cx="13" cy="7" r="1" fill="currentColor" /> <rect x="8" y="2" width="14" height="14" rx="2" /></symbol>
+    <symbol id="i-blend" viewBox="0 0 24 24"><circle cx="15" cy="9" r="7" /> <circle cx="9" cy="15" r="7" /></symbol>
+    <symbol id="i-crop" viewBox="0 0 24 24"><path d="M6 2v14a2 2 0 0 0 2 2h14" /> <path d="M18 22V8a2 2 0 0 0-2-2H2" /></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /> <circle cx="12" cy="12" r="3" /></symbol>
+    <symbol id="i-sliders-horizontal" viewBox="0 0 24 24"><path d="M10 5H3" /> <path d="M12 19H3" /> <path d="M14 3v4" /> <path d="M16 17v4" /> <path d="M21 12h-9" /> <path d="M21 19h-5" /> <path d="M21 5h-7" /> <path d="M8 10v4" /> <path d="M8 12H3" /></symbol>
+    <symbol id="i-clipboard-paste" viewBox="0 0 24 24"><path d="M12 14h8" /> <path d="M16 4h2a2 2 0 0 1 2 2v2.37" /> <path d="m17 17 3-3-3-3" /> <path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-.37" /> <rect x="8" y="2" width="8" height="4" rx="1" /></symbol>
+    <symbol id="i-wand-sparkles" viewBox="0 0 24 24"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72" /> <path d="m14 7 3 3" /> <path d="M5 6v4" /> <path d="M19 14v4" /> <path d="M10 2v2" /> <path d="M7 8H3" /> <path d="M21 16h-4" /> <path d="M11 3H9" /></symbol>
+    <symbol id="i-library-big" viewBox="0 0 24 24"><rect width="8" height="18" x="3" y="3" rx="1" /> <path d="M7 3v18" /> <path d="M20.4 18.9c.2.5-.1 1.1-.6 1.3l-1.9.7c-.5.2-1.1-.1-1.3-.6L11.1 5.1c-.2-.5.1-1.1.6-1.3l1.9-.7c.5-.2 1.1.1 1.3.6Z" /></symbol>
+    <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /></symbol>
+    <symbol id="i-layers-2" viewBox="0 0 24 24"><path d="M13 13.74a2 2 0 0 1-2 0L2.5 8.87a1 1 0 0 1 0-1.74L11 2.26a2 2 0 0 1 2 0l8.5 4.87a1 1 0 0 1 0 1.74z" /> <path d="m20 14.285 1.5.845a1 1 0 0 1 0 1.74L13 21.74a2 2 0 0 1-2 0l-8.5-4.87a1 1 0 0 1 0-1.74l1.5-.845" /></symbol>
+    <symbol id="i-undo-2" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5" /> <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11" /></symbol>
+    <symbol id="i-redo-2" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5" /> <path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5 5.5 5.5 0 0 0 9.5 20H13" /></symbol>
+    <symbol id="i-scan-line" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2" /> <path d="M17 3h2a2 2 0 0 1 2 2v2" /> <path d="M21 17v2a2 2 0 0 1-2 2h-2" /> <path d="M7 21H5a2 2 0 0 1-2-2v-2" /> <path d="M7 12h10" /></symbol>
+    <symbol id="i-refresh-cw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /> <path d="M21 3v5h-5" /> <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /> <path d="M8 16H3v5" /></symbol>
+  </svg>
   <header class="topbar">
-    <div class="brand"><span class="brand-mark" id="brand-mark" aria-hidden="true">E</span><div><strong id="brand-title">Echapic Art</strong><span data-en="AI photo editor">Chỉnh sửa ảnh AI</span></div><span class="beta-badge" id="beta-badge" title="Bản thử nghiệm: hãy gửi phản hồi qua GitHub Issues" data-en="Beta" data-title-en="Beta build: send feedback through GitHub Issues">Beta</span></div>
+    <div class="brand"><span class="brand-mark" id="brand-mark" aria-hidden="true">Y</span><div><strong id="brand-title">Yuuri-EDA</strong><span data-en="Local AI image studio" data-zh="本地 AI 图像工作室">Studio ảnh AI cục bộ</span></div><span class="beta-badge" id="beta-badge" title="Yuuri-EDA 2.0.0-beta" data-en="2.0 Beta" data-title-en="Yuuri-EDA 2.0.0-beta">2.0 Beta</span></div>
     <div class="top-actions">
       <button id="server-chip" class="server-chip" type="button" title="Trạng thái máy chủ ComfyUI" aria-label="Trạng thái máy chủ ComfyUI"><span class="server-dot" aria-hidden="true"></span><span id="server-label">Máy chủ</span></button>
       <button id="auth-chip" class="server-chip auth-chip" type="button" title="Mở khoá truy cập từ xa" aria-label="Mở khoá truy cập từ xa" hidden></button>
-      <a class="advanced" href="/" title="Mở giao diện ComfyUI đầy đủ" aria-label="Mở giao diện ComfyUI đầy đủ"><span class="advanced-icon" aria-hidden="true">↗</span><span class="advanced-label" data-en="ComfyUI">ComfyUI gốc</span></a>
-      <button id="settings-open" class="icon-button settings-open" type="button" title="Cài đặt" aria-label="Mở cài đặt" aria-haspopup="dialog" aria-controls="settings-dialog"><span aria-hidden="true">⚙</span><span class="settings-label" data-en="Settings">Cài đặt</span></button>
+      <a class="advanced" href="/" title="Mở giao diện ComfyUI đầy đủ" aria-label="Mở giao diện ComfyUI đầy đủ" data-label-en="ComfyUI"><span class="advanced-label" data-en="ComfyUI">ComfyUI gốc</span><svg class="glyph" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>
+      <button id="settings-open" class="icon-button settings-open" type="button" title="Cài đặt" aria-label="Mở cài đặt" aria-haspopup="dialog" aria-controls="settings-dialog"><svg class="glyph" aria-hidden="true"><use href="#i-settings"/></svg><span class="settings-label" data-en="Settings">Cài đặt</span></button>
     </div>
   </header>
   <nav class="workspace-bar" aria-label="Phiên chỉnh sửa">
     <div id="tabs" class="tabs" role="tablist" aria-label="Các lượt chỉnh sửa"></div>
     <button id="add-tab" class="tab-add" type="button" title="Tạo lượt mới" aria-label="Tạo lượt mới">+</button>
+    <div class="mode-row"><span class="mode-row-label" data-en="Editing mode">Chế độ chỉnh sửa</span><button type="button" class="mode-badge" id="edit-mode" aria-haspopup="dialog" aria-controls="edit-mode-dialog" aria-expanded="false" aria-label="Chế độ chỉnh sửa: Thủ công" title="Chế độ chỉnh sửa: Thủ công">M</button></div>
   </nav>
   <main class="layout">
+    <section id="start-photo" aria-labelledby="welcome-heading" hidden>
+      <h1 id="welcome-heading" data-en="Photo Studio" data-zh="照片工作室">Studio ảnh</h1>
+      <p data-en="Adjust colour, crop or describe what you’d like AI to change." data-zh="调整颜色、裁剪，或告诉 AI 你想改变的细节。">Chỉnh màu, cắt khung hoặc mô tả chi tiết bạn muốn AI thay đổi.</p>
+      <div class="welcome-actions">
+        <button type="button" id="pick-photo"><svg class="glyph" aria-hidden="true"><use href="#i-image-plus"/></svg><span data-en="Choose photos" data-zh="选择照片">Chọn ảnh</span></button>
+        <button type="button" id="start-text"><span data-en="Create from text" data-zh="文字生图">Tạo ảnh từ chữ</span><span aria-hidden="true">›</span></button>
+      </div>
+      <div class="lake-scene">
+        <img src="/mobile/icons/lake.webp" alt="" fetchpriority="high">
+        <img class="lake-before" src="/mobile/icons/lake.webp" alt="">
+        <div class="split-handle" aria-hidden="true"><span>‹&nbsp; ›</span></div>
+        <input type="range" min="2" max="98" value="36" aria-label="So sánh trước và sau khi chỉnh màu" data-label-en="Compare before and after colour adjustment" id="welcome-split">
+        <span class="compare-tag" data-en="Original" data-zh="原图">Gốc</span><span class="compare-tag graded" data-en="Vivid" data-zh="鲜艳">Rực rỡ</span>
+        <button type="button" id="try-sample" data-en="Edit this photo" data-zh="编辑此照片">Thử với ảnh này</button>
+      </div>
+      <div class="welcome-more"><span data-en="Drop photos here or" data-zh="拖放照片或">Kéo ảnh vào đây hoặc</span> <button type="button" id="paste-start" data-en="paste from clipboard" data-zh="从剪贴板粘贴">dán từ bộ nhớ tạm</button></div>
+    </section>
+    <nav id="photo-dock" hidden aria-label="Studio">
+      <button type="button" data-space="source"><svg class="glyph" aria-hidden="true"><use href="#i-images"/></svg><span data-en="Photos" data-zh="照片">Ảnh</span></button>
+      <button type="button" data-space="mask"><svg class="glyph" aria-hidden="true"><use href="#i-sliders-horizontal"/></svg><span data-en="Mask" data-zh="选区">Vùng chọn</span></button>
+      <button type="button" data-space="request"><svg class="glyph" aria-hidden="true"><use href="#i-wand-sparkles"/></svg><span data-en="Edit with AI" data-zh="AI 编辑">Chỉnh AI</span></button>
+      <button type="button" data-space="result"><span data-en="Result" data-zh="结果">Kết quả</span></button>
+    </nav>
+    <div id="photo-stage" hidden><img alt="" id="active-photo"><button type="button" id="photo-adjust" data-en="Adjust photo" data-zh="调整照片">Chỉnh ảnh</button></div>
     <form id="editor" class="editor">
-      <section class="section">
-        <div class="mode-row"><span class="mode-row-label" data-en="Editing mode">Chế độ chỉnh sửa</span><button type="button" class="mode-badge" id="edit-mode" aria-haspopup="dialog" aria-controls="edit-mode-dialog" aria-expanded="false" aria-label="Chế độ chỉnh sửa: Thủ công" title="Chế độ chỉnh sửa: Thủ công">M</button></div>
-        <div class="manual-only">
-        <div class="mode-switch" role="group" aria-label="Cách xử lý ảnh">
-          <button type="button" class="mode-option active" data-mode="sequence" aria-pressed="true" data-en="Separate edits">Xử lý theo lượt</button>
-          <button type="button" class="mode-option" data-mode="combine" aria-pressed="false" data-en="Combine images">Ghép ảnh</button>
-        </div>
-        <p class="field-hint" id="mode-hint">Nhiều ảnh được dùng chung trong một lần chỉnh sửa.</p>
-        </div>
-      </section>
+      <section class="canvas-column">
       <section class="section t2i-inline" id="t2i-inline" aria-labelledby="t2i-inline-title">
         <div class="section-head"><span class="number">01</span><h2 id="t2i-inline-title" data-en="Text-to-Image">Tạo ảnh từ văn bản</h2><button class="info-button" type="button" data-info="editmode" aria-label="Giải thích chế độ Text-to-Image">i</button></div>
         <p class="field-hint" data-en="Start from a blank canvas. Qwen draws the first draft from your description; the app then switches to Manual so you can mask, extend or refine it.">Bắt đầu từ canvas trống. Qwen vẽ bản nháp đầu tiên từ mô tả; sau đó app chuyển sang Thủ công để bạn tô mask, mở rộng hoặc tinh chỉnh.</p>
@@ -54,8 +133,16 @@
       </section>
       <section class="section" id="source-section">
         <div class="section-head"><span class="number">01</span><h1 data-en="Source images">Ảnh gốc</h1><button class="info-button" type="button" data-info="source" aria-label="Giải thích ảnh gốc">i</button><button type="button" id="clear-sources" class="clear-sources" data-en="Clear all" hidden>Xóa tất cả</button><span id="image-count" class="count">0 ảnh</span></div>
+        <div class="manual-only source-modes">
+          <div class="mode-switch" role="group" aria-label="Cách xử lý ảnh" aria-describedby="mode-hint">
+            <button type="button" class="mode-option active" data-mode="sequence" aria-pressed="true" data-en="Separate edits"><svg class="glyph" aria-hidden="true"><use href="#i-images"/></svg>Xử lý theo lượt</button>
+            <button type="button" class="mode-option" data-mode="combine" aria-pressed="false" data-en="Combine images"><svg class="glyph" aria-hidden="true"><use href="#i-layers-2"/></svg>Ghép ảnh</button>
+          </div>
+          <p class="field-hint visually-hidden" id="mode-hint">Nhiều ảnh được dùng chung trong một lần chỉnh sửa.</p>
+        </div>
         <div id="image-list" class="image-list" aria-label="Ảnh đầu vào"></div>
         <div id="album-panel" class="album-panel" hidden aria-label="Album ảnh">
+          <details class="album-details"><summary data-en="Album settings" data-zh="相册设置">Cài đặt album</summary>
           <div class="album-mode-row">
             <span class="album-mode-label" data-en="Run mode">Chế độ chạy</span>
             <div class="segmented" id="batch-mode" role="group" aria-label="Chế độ chạy lượt">
@@ -73,6 +160,7 @@
             </select></label>
           </div>
           <div id="album-explainer" class="album-explainer" aria-live="polite"></div>
+          </details>
           <p id="album-progress" class="field-hint" role="status">0/0 xong · đang trong cửa sổ: 0/16</p>
           <p id="album-gate-warning" class="field-hint gate-warning" hidden></p>
           <p id="reload-warn" class="field-hint" hidden></p>
@@ -83,15 +171,49 @@
             <button type="button" id="album-next" class="action" data-en="Next">Sau</button>
           </div>
         </div>
-        <div id="source-empty" class="image-field empty-image" role="button" tabindex="0" aria-label="Thêm ảnh"><strong data-en="No source images selected">Chưa chọn ảnh gốc</strong><span data-en="Add an image or paste from clipboard">Thêm ảnh hoặc dán từ clipboard</span></div>
+        <div id="source-empty" class="image-field empty-image" role="button" tabindex="0" aria-label="Thêm ảnh">
+          <!-- Original layered landscape. The horizon stays anchored to the bottom on narrow phones. -->
+          <svg class="horizon" viewBox="0 0 800 370" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+            <defs>
+              <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#a5def5"/><stop offset=".41" stop-color="#e2f5f2"/><stop offset=".68" stop-color="#ffdbbd"/><stop offset="1" stop-color="#ffa997"/></linearGradient>
+              <radialGradient id="glow"><stop stop-color="#fffbd3"/><stop offset=".37" stop-color="#ffe6a6" stop-opacity=".73"/><stop offset="1" stop-color="#ffab9c" stop-opacity="0"/></radialGradient>
+              <linearGradient id="lake" x2="0" y2="1"><stop stop-color="#ffe0c3"/><stop offset=".37" stop-color="#a1d6d5"/><stop offset="1" stop-color="#4097ab"/></linearGradient>
+              <linearGradient id="ridge" x2=".12" y2="1"><stop stop-color="#5199aa"/><stop offset="1" stop-color="#165771"/></linearGradient>
+              <linearGradient id="pines" x2=".2" y2="1"><stop stop-color="#14566a"/><stop offset="1" stop-color="#042e49"/></linearGradient>
+              <path id="fir" d="M0 0l-4 17 2-1-5 13 3-2-6 13 4-1-8 15 5-2-8 16 14-2v8h5v-8l15 2-7-15 5 2-9-17 4 2-6-14 4 3-6-15 3 3z"/>
+              <g id="grove"><use href="#fir" transform="translate(0 18) scale(.77)"/><use href="#fir" x="15"/><use href="#fir" transform="translate(30 29) scale(.68)"/><use href="#fir" transform="translate(42 15) scale(.88)"/><use href="#fir" transform="translate(52 40) scale(.54)"/></g>
+            </defs>
+            <rect width="800" height="370" fill="url(#sky)"/>
+            <circle cx="535" cy="232" r="175" fill="url(#glow)"/><circle cx="535" cy="232" r="33" fill="#fffcec"/>
+            <g fill="#fff" opacity=".52"><path d="M0 103Q46 86 99 112T240 139Q87 127 0 138Z"/><path d="M800 86Q733 74 693 109T556 150Q680 141 800 110Z"/><path d="M594 171q84-8 115-24t91-7v16zM42 165q53-28 92-6t146 29z"/></g>
+            <g fill="none" stroke="#397587" stroke-linecap="round" stroke-width="1.6"><path d="M253 168q6-1 10 5 3-6 10-7m-40 14q5 0 7 4 3-4 7-4m34-25q4 0 6 3 2-4 7-5"/></g>
+            <path fill="#baafbd" d="M0 218L150 142l116 76 39-10 49 22 51-22 39 25 23-6 60 27 86-46 60-19 127 31v72H0Z"/>
+            <path fill="#81acbf" d="M0 157l66-28 77 41 48 3 39 38 52 8 55 32 40-7 64 14 21 15 65-9 95-47 32 4 85-73 61-7v150H0Z"/>
+            <path fill="url(#ridge)" d="M0 135q66 34 99 74l40-6 42 12 38 22 45 8 94 39h442V160l-78 9-88 66-36 2-75 41H0Z"/>
+            <path fill="url(#lake)" d="M0 275h800v95H0z"/>
+            <path fill="#fff8db" opacity=".82" d="M422 277h181l-84 3 37 2-31 2 12 3-69-1 39-3-49-2zM488 292h52l-30 2zM502 298h23l-45 2zM465 306h43l-11 2zM451 315h50l-27 2zM444 329h43l-32 2zM416 350h54l-14 2z"/>
+            <path fill="#307688" d="M0 204l109 21 66 22 59 4 70 32 85 7-263 3L0 321ZM800 189l-78 16-45 31-41 4-52 28-36 12h252Z"/>
+            <g fill="url(#pines)"><path d="M0 207l110 31 91 42 59 16 51 27 106 13-122 13-51 21H0ZM800 193l-82 36-56 53-96 22 97 10-54 25-95 31h286Z"/>
+              <use href="#grove" transform="translate(9 113) scale(1.7)"/><use href="#grove" transform="translate(114 189)"/><use href="#grove" transform="translate(173 237) scale(.72)"/><use href="#grove" transform="translate(217 259) scale(.63)"/><use href="#grove" transform="translate(254 285) scale(.43)"/><use href="#grove" transform="translate(282 306) scale(.32)"/>
+              <use href="#grove" transform="translate(794 99) scale(-1.9 1.9)"/><use href="#grove" transform="translate(724 164) scale(-1.42 1.42)"/><use href="#grove" transform="translate(651 234) scale(-.86 .86)"/><use href="#grove" transform="translate(630 272) scale(-.39 .39)"/><use href="#grove" transform="translate(704 209) scale(-1.65 1.65)"/><use href="#grove" transform="translate(635 282) scale(-.93 .93)"/>
+            </g>
+            <path fill="#08293c" d="M0 303q193 21 248 67H0zm800 2q-120 12-211 65h211z"/>
+          </svg>
+          <div class="drop-copy">
+            <svg class="glyph" aria-hidden="true"><use href="#i-image-plus"/></svg>
+            <strong data-en="Start with a photo" data-zh="从一张照片开始">Bắt đầu với một bức ảnh</strong>
+            <span data-en="Drop images here or choose from your device" data-zh="拖入图片，或从设备中选择">Kéo thả ảnh hoặc chọn từ thiết bị</span>
+          </div>
+        </div>
         <div class="actions">
-          <label class="action primary-file" for="source-file" data-en="Add images">Thêm ảnh<input id="source-file" type="file" accept="image/*" multiple></label>
-          <button class="action with-icon" id="source-paste" type="button" aria-haspopup="dialog" aria-controls="multi-paste-dialog" aria-expanded="false" aria-label="Dán từ clipboard" data-label-en="Paste from clipboard"><svg class="paste-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6a2 2 0 0 1 2 2v1h1a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1V6a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="9" y="2.4" width="6" height="3.6" rx="1.2" fill="currentColor"/></svg><span data-en="Paste from clipboard">Dán từ clipboard</span></button>
+          <label class="action primary-file" for="source-file"><svg class="glyph" aria-hidden="true"><use href="#i-images"/></svg><span data-en="Add images" data-zh="添加图片">Thêm ảnh</span><input id="source-file" type="file" accept="image/*" multiple></label>
+          <button class="action" id="develop-open" type="button" aria-haspopup="dialog"><svg class="glyph" aria-hidden="true"><use href="#i-sliders-horizontal"/></svg><span data-en="Adjust photo" data-zh="调整照片">Chỉnh ảnh</span></button>
+          <button class="action with-icon" id="source-paste" type="button" aria-haspopup="dialog" aria-controls="multi-paste-dialog" aria-expanded="false" aria-label="Dán từ clipboard" data-label-en="Paste from clipboard"><svg class="glyph" aria-hidden="true"><use href="#i-clipboard-paste"/></svg><span data-en="Paste from clipboard">Dán từ clipboard</span></button>
         </div>
         <div id="paste-area" class="paste-area" contenteditable="true" role="textbox" aria-multiline="true" autocapitalize="off" autocomplete="off" spellcheck="false" hidden data-en="Touch and hold here, then choose Paste to add the latest clipboard image.">Chạm giữ vùng này rồi chọn Dán để đưa ảnh mới nhất trong clipboard vào tab.</div>
-        <p class="field-hint" data-en="Text-to-Image lives in Editing mode: open the mode badge and choose T.">Tạo ảnh từ văn bản nằm trong Chế độ chỉnh sửa: mở huy hiệu chế độ và chọn T.</p>
         <p class="field-message" id="source-message" role="status"></p>
         <p class="capacity-hint" id="capacity-hint" hidden></p>
+        <div id="studio-tools" hidden></div>
         <p class="field-hint" id="image-hint">Ảnh đầu tiên quyết định kích thước kết quả. Có thể chọn nhiều ảnh cùng lúc hoặc thêm dần.</p>
       </section>
 
@@ -107,17 +229,17 @@
             <span class="cluster-chevron" aria-hidden="true">⌄</span>
           </button>
           <button type="button" class="cluster-button" id="strength-open" aria-haspopup="dialog" aria-controls="strength-dialog" aria-expanded="false">
-            <span class="cluster-icon" aria-hidden="true">◐</span>
+            <span class="cluster-icon" aria-hidden="true"><svg class="glyph"><use href="#i-blend"/></svg></span>
             <span class="cluster-copy"><strong data-en="Strength">Mức độ</strong><small id="strength-summary">100% · Cân bằng</small></span>
             <span class="cluster-chevron" aria-hidden="true">⌄</span>
           </button>
           <button type="button" class="cluster-button" id="framing-open" aria-haspopup="dialog" aria-controls="framing-dialog" aria-expanded="false">
-            <span class="cluster-icon" aria-hidden="true">⛶</span>
+            <span class="cluster-icon" aria-hidden="true"><svg class="glyph"><use href="#i-crop"/></svg></span>
             <span class="cluster-copy"><strong data-en="Framing">Khung hình</strong><small id="framing-summary">Giữ nguyên</small></span>
             <span class="cluster-chevron" aria-hidden="true">⌄</span>
           </button>
           <button type="button" class="cluster-button" id="background-open" aria-haspopup="dialog" aria-controls="background-dialog" aria-expanded="false">
-            <span class="cluster-icon" aria-hidden="true">◧</span>
+            <span class="cluster-icon" aria-hidden="true"><svg class="glyph"><use href="#i-layers-2"/></svg></span>
             <span class="cluster-copy"><strong data-en="Background">Nền</strong><small id="background-summary">Giữ nền</small></span>
             <span class="cluster-chevron" aria-hidden="true">⌄</span>
           </button>
@@ -131,8 +253,8 @@
             <button type="button" id="mask-snap-quick" aria-pressed="true" aria-label="Bật/tắt bám biên" data-label-en="Toggle edge snap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v9a6 6 0 0 0 12 0V3M6 8h4M14 8h4"/></svg></button>
           </div>
           <div class="mask-buttons" role="group" aria-label="Lịch sử mask">
-            <button type="button" id="mask-undo" aria-label="Hoàn tác (Ctrl+Z)" data-label-en="Undo (Ctrl+Z)" aria-keyshortcuts="Control+Z Meta+Z" disabled>↶</button>
-            <button type="button" id="mask-redo" aria-label="Làm lại (Ctrl+Y)" data-label-en="Redo (Ctrl+Y)" aria-keyshortcuts="Control+Y Meta+Y Control+Shift+Z Meta+Shift+Z" disabled>↷</button>
+            <button type="button" id="mask-undo" aria-label="Hoàn tác (Ctrl+Z)" data-label-en="Undo (Ctrl+Z)" aria-keyshortcuts="Control+Z Meta+Z" disabled><svg class="glyph" aria-hidden="true"><use href="#i-undo-2"/></svg></button>
+            <button type="button" id="mask-redo" aria-label="Làm lại (Ctrl+Y)" data-label-en="Redo (Ctrl+Y)" aria-keyshortcuts="Control+Y Meta+Y Control+Shift+Z Meta+Shift+Z" disabled><svg class="glyph" aria-hidden="true"><use href="#i-redo-2"/></svg></button>
             <button type="button" id="mask-clear" aria-label="Xóa nét tô (giữ ảnh)" title="Xóa nét tô, không xóa ảnh" data-label-en="Clear paint (keeps the image)" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h12M7 6V3h4v3m3 0-.8 13H5.8L5 6m3 4v6m3-6v3"/><path d="m15 21 5-5 2 2-5 5h-2z"/></svg></button>
           </div>
         </div>
@@ -161,13 +283,18 @@
         </div>
       </section>
 
+      </section>
+      <div class="inspector-column">
       <section class="section" id="request-section">
-        <div class="section-head"><span class="number">03</span><h2 data-en="Edit request">Yêu cầu chỉnh sửa</h2><button class="info-button" type="button" data-info="prompt" aria-label="Giải thích prompt">i</button><button type="button" id="library-open" class="action library-open" aria-haspopup="dialog" aria-controls="library-dialog" data-en="Library">Kho thư viện</button><details id="active-modules" class="active-modules" hidden><summary data-en="Active modules">Module đang dùng</summary><div id="active-module-list" class="active-module-list"></div></details></div>
+        <div class="section-head"><span class="number">03</span><h2 data-en="Edit request">Yêu cầu chỉnh sửa</h2><button class="info-button" type="button" data-info="prompt" aria-label="Giải thích prompt">i</button><button type="button" id="library-open" class="action library-open" aria-haspopup="dialog" aria-controls="library-dialog" data-en="Library"><svg class="glyph" aria-hidden="true"><use href="#i-library-big"/></svg>Kho thư viện</button><details id="active-modules" class="active-modules" hidden><summary data-en="Active modules">Module đang dùng</summary><div id="active-module-list" class="active-module-list"></div></details></div>
+        <p id="auto-note" class="field-hint" aria-live="polite" hidden></p>
+        <label class="field-label" for="prompt" data-en="Main positive prompt">Positive prompt chính</label>
+        <textarea id="prompt" rows="5" required placeholder="Ví dụ: Đổi màu tường thành trắng. Giữ nguyên đồ đạc, ánh sáng và góc chụp." data-placeholder-en="Example: Make the wall white. Preserve the furniture, lighting and camera angle."></textarea>
         <section class="forecast-card" id="forecast-card" data-state="idle" aria-live="polite" aria-label="Dự đoán kết quả trước khi chạy">
           <header class="forecast-head">
             <span class="forecast-mark" aria-hidden="true">✦</span>
             <div class="forecast-heading"><strong data-en="Result forecast">Dự đoán kết quả</strong><span id="forecast-meta">Chưa phân tích</span></div>
-            <button id="forecast-refresh" class="forecast-refresh" type="button" title="Dự đoán lại" aria-label="Dự đoán lại">↻</button>
+            <button id="forecast-refresh" class="forecast-refresh" type="button" title="Dự đoán lại" aria-label="Dự đoán lại"><svg class="glyph" aria-hidden="true"><use href="#i-refresh-cw"/></svg></button>
             <button class="info-button" type="button" data-info="forecast" aria-label="Giải thích dự đoán kết quả">i</button>
           </header>
           <div class="forecast-content">
@@ -179,9 +306,6 @@
             </details>
           </div>
         </section>
-        <p id="auto-note" class="field-hint" aria-live="polite" hidden></p>
-        <label class="field-label" for="prompt" data-en="Main positive prompt">Positive prompt chính</label>
-        <textarea id="prompt" rows="5" required placeholder="Ví dụ: Đổi màu tường thành trắng. Giữ nguyên đồ đạc, ánh sáng và góc chụp." data-placeholder-en="Example: Make the wall white. Preserve the furniture, lighting and camera angle."></textarea>
         <p class="smart-note manual-only"><span class="smart-badge">VLM</span><span class="smart-copy"><span data-en="VLM analyzes, critiques and preserves original detail before editing.">VLM phân tích, phản biện và giữ chi tiết gốc trước khi chỉnh sửa.</span><span id="vlm-status" class="vlm-status" data-state="idle">Chưa chạy</span></span><label class="vlm-roles-switch" title="Tắt để Qwen chỉ nhận prompt và yêu cầu của bạn; dự đoán kết quả vẫn chạy"><input id="vlm-roles" type="checkbox" checked><span data-en="3 VLM roles">3 vai VLM</span></label><button id="vlm-open" class="vlm-open" type="button" aria-haspopup="dialog" aria-controls="vlm-dialog"><span data-en="View reasoning">Xem suy luận</span><span class="vlm-open-icon" aria-hidden="true">›</span></button><button class="info-button" type="button" data-info="vlm" aria-label="Giải thích VLM">i</button></p>
         <details id="advanced-options" class="advanced-block manual-only">
           <summary><span data-en="Advanced options">Tùy chọn nâng cao</span><span id="advanced-summary" class="summary-value">768</span></summary>
@@ -208,11 +332,14 @@
         <div id="extra-groups" class="extra-groups manual-only"></div>
         <div class="group-add-actions manual-only">
           <button id="add-group" class="action add-group" type="button" data-en="+ Add reference group">+ Thêm nhóm ảnh phụ</button>
-          <button id="group-paste" class="action add-group with-icon" type="button" aria-haspopup="dialog" aria-controls="multi-paste-dialog" aria-expanded="false" aria-label="Dán từ clipboard" data-label-en="Paste from clipboard"><svg class="paste-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6a2 2 0 0 1 2 2v1h1a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1V6a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="9" y="2.4" width="6" height="3.6" rx="1.2" fill="currentColor"/></svg><span data-en="Paste from clipboard">Dán từ clipboard</span></button>
+          <button id="group-paste" class="action add-group with-icon" type="button" aria-haspopup="dialog" aria-controls="multi-paste-dialog" aria-expanded="false" aria-label="Dán từ clipboard" data-label-en="Paste from clipboard"><svg class="glyph" aria-hidden="true"><use href="#i-clipboard-paste"/></svg><span data-en="Paste from clipboard">Dán từ clipboard</span></button>
         </div>
       </section>
 
       <div class="submit-bar">
+        <button type="button" class="dock-link" data-jump="source-section" data-en="Source" data-zh="原图"><svg class="glyph" aria-hidden="true"><use href="#i-images"/></svg>Ảnh gốc</button>
+        <button type="button" class="dock-link" data-jump="request-section" data-en="Prompt" data-zh="提示词"><svg class="glyph" aria-hidden="true"><use href="#i-wand-sparkles"/></svg>Yêu cầu</button>
+        <button type="button" class="dock-link" data-jump="results" data-en="Results"><svg class="glyph" aria-hidden="true"><use href="#i-layers-2"/></svg>Kết quả</button>
         <button type="submit" id="run" class="run">Chạy chỉnh sửa</button>
         <button type="button" id="stop-run" class="stop-run" hidden data-en="Stop">Dừng</button>
         <button type="button" id="skip-run" class="stop-run skip-run" hidden data-en="⏭ Skip this image">⏭ Bỏ qua ảnh này</button>
@@ -230,12 +357,18 @@
         </div>
         </div>
       </div>
+      </div>
     </form>
+  <aside id="tips-bar" class="tips-bar" aria-label="Usage tips" data-label-en="Usage tips" hidden>
+    <button id="tips-open-bar" class="tips-copy" type="button"><span class="tips-kicker" aria-hidden="true" data-en="✦ TIP">✦ Mẹo</span><span id="tips-text"></span></button>
+    <button id="tips-next" class="tips-action" type="button" title="Next tip" aria-label="Next tip" data-label-en="Next tip"><svg class="glyph" aria-hidden="true"><use href="#i-refresh-cw"/></svg></button>
+    <button id="tips-close" class="tips-action" type="button" title="Ẩn gợi ý" aria-label="Ẩn gợi ý">×</button>
+  </aside>
 
-    <aside class="result" aria-labelledby="result-title">
+    <aside class="result" id="results" aria-labelledby="result-title">
       <div class="result-head"><div><span class="number">04</span><h2 id="result-title" data-en="Results">Kết quả</h2><button class="info-button" type="button" data-info="result" aria-label="Giải thích kết quả">i</button></div><div class="result-meta"><button id="vlm-open-result" class="vlm-chip" type="button" aria-haspopup="dialog" aria-controls="vlm-dialog" hidden><span class="vlm-chip-dot" aria-hidden="true"></span>VLM</button><span id="result-state">Chưa có ảnh</span></div></div>
       <div class="result-content">
-        <div class="result-empty" id="result-empty" data-en="Edited images will appear here.">Ảnh sau chỉnh sửa sẽ xuất hiện ở đây.</div>
+        <div class="result-empty" id="result-empty" data-en="Edited images will appear here."><svg class="glyph" aria-hidden="true"><use href="#i-images"/></svg>Ảnh sau chỉnh sửa sẽ xuất hiện ở đây.</div>
         <div id="result-list" class="result-list" hidden></div>
         <div id="result-view" hidden>
           <div class="compare-bar">
@@ -263,6 +396,7 @@
           <div class="quality-actions"><button type="button" class="action report-square" id="report-open" aria-label="Báo cáo ảnh lỗi" title="Báo cáo ảnh lỗi">⚑</button><button type="button" class="action" id="quality-review" data-en="Check quality">Đánh giá ảnh</button><button type="button" class="action" id="recipes-open" data-en="Prompt recipes">Kho công thức</button></div>
           <div id="quality-state" aria-live="polite"></div>
           <div class="export-row">
+            <button type="button" id="develop-result" class="action" aria-haspopup="dialog"><svg class="glyph" aria-hidden="true"><use href="#i-sliders-horizontal"/></svg><span data-en="Adjust result" data-zh="调整结果">Chỉnh kết quả</span></button>
             <a id="download" class="download" download data-en="Download image">Tải ảnh về</a>
             <label class="select-row compact" for="export-format"><span data-en="Format">Định dạng</span><select id="export-format">
               <option value="png">PNG</option>
@@ -351,7 +485,7 @@
     <div class="sheet">
       <header class="sheet-head">
         <button class="sheet-close" id="strength-close" type="button" aria-label="Đóng" title="Đóng">×</button>
-        <div class="sheet-heading"><span class="sheet-mark" aria-hidden="true">◐</span><div><h2 id="strength-title" data-en="Change strength">Mức độ biến đổi</h2><p data-en="How far the model may move away from the source.">Model được phép đi xa khỏi ảnh gốc bao nhiêu.</p></div></div>
+        <div class="sheet-heading"><span class="sheet-mark" aria-hidden="true"><svg class="glyph" aria-hidden="true"><use href="#i-blend"/></svg></span><div><h2 id="strength-title" data-en="Change strength">Mức độ biến đổi</h2><p data-en="How far the model may move away from the source.">Model được phép đi xa khỏi ảnh gốc bao nhiêu.</p></div></div>
       </header>
       <div class="sheet-body">
         <div class="sheet-group">
@@ -400,7 +534,7 @@
     <div class="sheet">
       <header class="sheet-head">
         <button class="sheet-close" id="framing-close" type="button" aria-label="Đóng" title="Đóng">×</button>
-        <div class="sheet-heading"><span class="sheet-mark" aria-hidden="true">⛶</span><div><h2 id="framing-title" data-en="Canvas and outpainting">Khung hình và mở rộng</h2><p data-en="Extend the canvas and let the model paint the new border.">Mở rộng khung và để model vẽ tiếp phần viền mới.</p></div></div>
+        <div class="sheet-heading"><span class="sheet-mark" aria-hidden="true"><svg class="glyph" aria-hidden="true"><use href="#i-crop"/></svg></span><div><h2 id="framing-title" data-en="Canvas and outpainting">Khung hình và mở rộng</h2><p data-en="Extend the canvas and let the model paint the new border.">Mở rộng khung và để model vẽ tiếp phần viền mới.</p></div></div>
       </header>
       <div class="sheet-body">
         <label class="switch-row"><input id="outpaint-enable" type="checkbox"><span><strong data-en="Extend canvas">Mở rộng khung hình</strong><small data-en="Outpaint a new border around the image.">AI vẽ tiếp bối cảnh quanh ảnh.</small></span></label>
@@ -428,7 +562,7 @@
     <div class="sheet">
       <header class="sheet-head">
         <button class="sheet-close" id="background-close" type="button" aria-label="Đóng" title="Đóng">×</button>
-        <div class="sheet-heading"><span class="sheet-mark" aria-hidden="true">◧</span><div><h2 id="background-title" data-en="Replace background">Tách và thay nền</h2><p data-en="Describe the new scene; the subject stays in place.">Mô tả bối cảnh mới; chủ thể được giữ nguyên.</p></div></div>
+        <div class="sheet-heading"><span class="sheet-mark" aria-hidden="true"><svg class="glyph" aria-hidden="true"><use href="#i-layers-2"/></svg></span><div><h2 id="background-title" data-en="Replace background">Tách và thay nền</h2><p data-en="Describe the new scene; the subject stays in place.">Mô tả bối cảnh mới; chủ thể được giữ nguyên.</p></div></div>
       </header>
       <div class="sheet-body">
         <label class="switch-row"><input id="bg-replace" type="checkbox"><span><strong data-en="Replace background">Tách và thay nền</strong><small data-en="Remove the old scene and rebuild a new one around the subject.">Xóa phông cũ và dựng bối cảnh mới quanh chủ thể.</small></span></label>
@@ -594,7 +728,7 @@
   <dialog id="settings-dialog" class="settings-dialog" aria-labelledby="settings-title">
     <div class="settings-sheet">
       <header class="settings-head">
-        <div class="settings-heading"><span class="settings-mark" aria-hidden="true">⚙</span><div><h2 id="settings-title" data-en="Settings">Cài đặt</h2><p data-en="Everything optional lives here.">Các tùy chọn ít dùng được gom vào đây.</p></div></div>
+        <div class="settings-heading"><span class="settings-mark" aria-hidden="true"><svg class="glyph" aria-hidden="true"><use href="#i-settings"/></svg></span><div><h2 id="settings-title" data-en="Settings">Cài đặt</h2><p data-en="Everything optional lives here.">Các tùy chọn ít dùng được gom vào đây.</p></div></div>
         <button id="settings-close" class="vlm-close" type="button" aria-label="Đóng" title="Đóng">×</button>
       </header>
       <nav class="settings-nav" aria-label="Mục cài đặt">
@@ -626,7 +760,7 @@
             <h3 data-en="App avatar">Ảnh đại diện app</h3>
             <p class="settings-hint" data-en="Used for the header mark, browser tab icon and home-screen icon where the browser allows it.">Dùng cho biểu tượng trong app, tab trình duyệt và icon ngoài màn hình khi trình duyệt cho phép.</p>
             <div class="avatar-row">
-              <span class="avatar-preview" id="avatar-preview">Q</span>
+              <span class="avatar-preview" id="avatar-preview">Y</span>
               <label class="action" for="avatar-file" data-en="Choose image">Chọn ảnh<input id="avatar-file" type="file" accept="image/*"></label>
               <button id="avatar-reset" class="action subtle" type="button" data-en="Reset">Đặt lại</button>
             </div>
@@ -829,7 +963,7 @@
           </div>
         </section>
       </div>
-      <footer class="settings-foot"><span data-en="Only this browser stores these settings. Echapic Art v1.0.7.">Các cài đặt này chỉ lưu trên trình duyệt hiện tại. Echapic Art v1.0.7.</span><button id="settings-done" class="run" type="button" data-en="Done">Xong</button></footer>
+      <footer class="settings-foot"><span data-en="Yuuri-EDA 2.0 · Settings are saved in this browser." data-zh="Yuuri-EDA 2.0 · 设置保存在此浏览器中。">Yuuri-EDA 2.0 · Cài đặt được lưu trong trình duyệt này.</span><button id="settings-done" class="run" type="button" data-en="Done">Xong</button></footer>
     </div>
   </dialog>
 
@@ -838,11 +972,7 @@
     <button id="image-viewer-close" class="image-viewer-close" type="button" aria-label="Đóng" title="Đóng">×</button>
   </dialog>
 
-  <aside id="tips-bar" class="tips-bar" aria-label="Usage tips" data-label-en="Usage tips" hidden>
-    <button id="tips-open-bar" class="tips-copy" type="button"><span class="tips-kicker" aria-hidden="true" data-en="✦ TIP">✦ Mẹo</span><span id="tips-text"></span></button>
-    <button id="tips-next" class="tips-action" type="button" title="Next tip" aria-label="Next tip" data-label-en="Next tip">↻</button>
-    <button id="tips-close" class="tips-action" type="button" title="Ẩn gợi ý" aria-label="Ẩn gợi ý">×</button>
-  </aside>
+
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
@@ -852,8 +982,8 @@
       <div class="sheet-body">
         <div id="auth-token-block" class="auth-block">
           <label class="field-label" for="auth-token" data-en="Access token">Token truy cập</label>
-          <input id="auth-token" class="oc-input" type="password" autocomplete="current-password" spellcheck="false" placeholder="Paste the token shown in the ComfyUI console" data-placeholder-en="Paste the token shown in the ComfyUI console">
-          <p class="field-hint" id="auth-hint" data-en="Find it in the console window where ComfyUI started: [Echapic Art] Mobile access token. It is also stored in custom_nodes/local_mobile_editor/data/auth-token.txt.">Xem trong cửa sổ console khi ComfyUI khởi động: [Echapic Art] Mobile access token. Token cũng được lưu ở custom_nodes/local_mobile_editor/data/auth-token.txt.</p>
+          <input id="auth-token" class="oc-input" type="password" autocomplete="current-password" spellcheck="false" placeholder="Dán token truy cập" data-placeholder-en="Paste your access token" data-placeholder-zh="粘贴访问令牌">
+          <p class="field-hint" id="auth-hint" data-en="Ask the server owner for the access token." data-zh="请向服务器所有者索取访问令牌。">Hãy hỏi chủ máy chủ để lấy token truy cập.</p>
         </div>
         <div id="auth-password-block" class="auth-block" hidden>
           <label class="field-label" for="auth-password" data-en="Password">Password</label>
@@ -891,7 +1021,6 @@
             <button id="token-link-copy" class="action" type="button" data-en="Copy #token= link">Sao chép link #token=</button>
           </div>
           <p class="settings-hint"><span data-en="Token file:">Tệp token:</span> <code id="token-info-file">custom_nodes/local_mobile_editor/data/auth-token.txt</code></p>
-          <p class="settings-hint" data-en="The token is also printed once at startup as [Echapic Art] Mobile access token and can be fixed with LCIM_AUTH_TOKEN.">Token cũng được in một lần lúc khởi động dạng [Echapic Art] Mobile access token và có thể cố định bằng LCIM_AUTH_TOKEN.</p>
           <p class="settings-hint" data-en="Open this PC link directly: http://127.0.0.1:8188/mobile (loopback is exempt by default).">Mở thẳng link trên PC: http://127.0.0.1:8188/mobile (loopback được miễn mặc định).</p>
           <p class="settings-hint"><span data-en="Unlock link:">Link mở khóa:</span> <code id="token-info-link" class="token-link"></code></p>
         </div>

@@ -1,14 +1,43 @@
 ﻿# Changelog
 
-All notable changes to Echapic Art. Newest first. Each release is written **English → Tiếng Việt → 中文**.
-
-> [!IMPORTANT]
-> **Project status — paused indefinitely at v1.0.7 (2026-12-10).**
-> **English** — Development is paused indefinitely. No further releases or security patches are planned. The full source stays open under the MIT License for community use, study, self-hosting and forks.
-> **Tiếng Việt** — Dự án tạm ngưng phát triển vô thời hạn. Không có bản phát hành hay bản vá bảo mật mới. Toàn bộ mã nguồn vẫn mở dưới giấy phép MIT cho cộng đồng sử dụng, nghiên cứu và fork.
-> **中文** — 项目无限期暂停开发，不再发布新版本或安全补丁。全部源代码仍以 MIT 许可证公开，供社区使用、研究、自行部署和 fork。
+All notable changes to Yuuri-EDA. Newest first. Each release is written **English → Tiếng Việt → 中文**.
 
 ---
+
+## Yuuri-EDA v2.0.0-beta — 2026-12-14
+
+### English
+
+**Image-to-image editing on Windows and mobile, from the first adjustment to the final mask.**
+
+- Echapic Art becomes **Yuuri-EDA**. The v1.x history and tags are preserved.
+- Adjust exposure, colour and crop on a source or result. Preview the original, undo changes, save a PNG or continue in a new tab.
+- Reuse a Qwen seed, combine references with a mask and protect original pixels from global colour shifts.
+- Fixed image-request translation settings, per-job prompt-journal privacy, and stale VLM scene analysis reuse across different edit requests.
+- Updated app identity and server/manifest version to `2.0.0-beta`.
+- Portable runtime and ~29 GB of model weights remain local and excluded from Git.
+
+### Tiếng Việt
+
+**Chỉnh ảnh image-to-image trên Windows và điện thoại, từ cân màu đến tô mask.**
+
+- Đổi tên Echapic Art thành **Yuuri-EDA**, giữ lịch sử Git và tag các bản v1.x.
+- Chỉnh phơi sáng, màu và khung ảnh cho cả ảnh nguồn lẫn kết quả. Xem lại bản gốc, hoàn tác, lưu PNG hoặc tiếp tục ở thẻ mới.
+- Dùng lại seed của Qwen, ghép nhiều ảnh tham chiếu với mask và giữ màu gốc tại vùng được bảo vệ.
+- Sửa tùy chọn dịch prompt ảnh, quyền riêng tư không ghi prompt theo từng lượt và cache phân tích cảnh VLM bị cũ khi đổi yêu cầu chỉnh.
+- Cập nhật nhận diện ứng dụng và phiên bản server/manifest thành `2.0.0-beta`.
+- Runtime portable và khoảng 29 GB model vẫn nằm tại máy, được loại khỏi Git.
+
+### 中文
+
+**在电脑和手机上使用图生图、调色和蒙版。**
+
+- Echapic Art 更名为 **Yuuri-EDA**，保留 v1.x Git 历史和旧版标签。
+- 调整曝光、色彩及构图，查看原图，撤销操作，保存 PNG 或在新标签页中继续编辑。
+- 重用 Qwen 种子，合并多张参考图和蒙版，保留受保护区域的原色。
+- 修复图像请求翻译开关、逐任务提示词日志隐私选项，以及不同编辑请求间复用过期 VLM 场景分析的问题。
+- 应用标识与服务器/清单版本更新为 `2.0.0-beta`。
+- 便携运行时和约 29 GB 模型仍保留在本机并从 Git 排除。
 
 ## v1.0.7 — 2026-12-09
 

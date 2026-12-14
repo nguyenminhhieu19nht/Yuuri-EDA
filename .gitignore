@@ -1,5 +1,7 @@
 # ---------------------------------------------------------------------------
-# Echapic Art — public repository hygiene
+# Yuuri-EDA — public repository hygiene
+/RESTORE-GUIDE.md
+/RESTORE-MANIFEST.json
 # Never commit the local ComfyUI runtime, model weights, logs or private edits.
 # ---------------------------------------------------------------------------
 

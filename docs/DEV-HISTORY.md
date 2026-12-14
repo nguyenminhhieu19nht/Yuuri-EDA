@@ -1,8 +1,8 @@
-# Echapic Art — Lịch sử phát triển (2026-12-03 → v1.0.2)
+# Yuuri-EDA · Lịch sử phát triển đến v1.0.2
 
-> Tài liệu lưu trữ các phiên đã xong. Trạng thái hiện tại và kế hoạch v1.0.3 nằm trong
-> [`UPGRADE-PLAN.md`](../UPGRADE-PLAN.md). Giữ file này để tra cứu quyết định, lỗi đã sửa
-> và bằng chứng kiểm thử của từng phiên; không cần đọc trước khi tiếp tục.
+> Ghi chép từ các phiên phát triển v1. Các số liệu và hướng dẫn bên dưới chỉ áp dụng cho phiên bản cũ. Xem [tài liệu v2](PRODUCT.md) và [hướng dẫn cài đặt](SETUP.md).
+>
+> Historical v1 notes only. For current instructions, see the [v2 guide](PRODUCT.md#english) and [setup](SETUP.md#english).
 
 ---
 
@@ -246,11 +246,11 @@ PASS editor test
 
 ### 0.5.4. Phát hành & GitHub
 
-- Commit `3ea626b` — `Echapic Art 1.0.1: quick mask toolbar, redo and compact mode badge`.
+- Commit `3ea626b` — v1.0.1, thanh công cụ mask, làm lại và nhãn chế độ nhỏ gọn.
 - Commit `f391c53` — link trang giới thiệu + `og:image`.
 - Tag + release **v1.0.1** (release latest), ghi chú song ngữ trong `CHANGELOG.md`.
 - Repo description mới nhấn mạnh quyền riêng tư; thêm topics `offline`, `self-hosted`, `local-ai`, `privacy-first`, `qwen-image`, `photo-editor`.
-- Bật **GitHub Pages** từ `/docs`, HTTPS enforced: `https://nguyenminhhieu19nht.github.io/Echapic-Art/` (trả 200); homepage repo trỏ về đây.
+- Bật **GitHub Pages** từ `/docs` với HTTPS. [Trang giới thiệu hiện tại](https://nguyenminhhieu19nht.github.io/Yuuri-EDA/).
 - Bật **private vulnerability reporting**; thêm `SECURITY.md` (báo lỗi riêng, giữ ComfyUI ở localhost, Tailscale Serve thay Funnel).
 - Thêm `LICENSE` MIT; `docs/robots.txt`, `docs/sitemap.xml`, `docs/.nojekyll`; landing page có `SoftwareApplication` + `FAQPage` JSON-LD, canonical, Open Graph/Twitter; README có badge license/privacy và liên kết trang.
 - **Không thêm workflow CI:** token `gh` hiện thiếu scope `workflow`, push bị từ chối. Nếu muốn `.github/workflows/verify.yml`, chạy `gh auth refresh -s workflow` (hoặc dùng token có scope) rồi push lại.

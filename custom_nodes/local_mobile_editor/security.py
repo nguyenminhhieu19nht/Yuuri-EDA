@@ -21,7 +21,7 @@ Design
   password unlock returns a short-lived session token the client keeps in
   ``sessionStorage`` so a reload keeps the session but closing the tab does not.
 * The token comes from ``LCIM_AUTH_TOKEN`` or a generated
-  ``data/auth-token.txt`` printed once on startup.
+   ``data/auth-token.txt`` kept out of startup logs.
 * Heavy GPU/VLM routes are rate limited per client, and repeated bad tokens lock
   the client out for a while. Failures are appended to ``data/audit.log``.
 * The config file is stat'ed on every request: editing or deleting it from
@@ -84,6 +84,11 @@ PUBLIC_EXACT = {
     "/editor",
     "/mobile/style.css",
     "/mobile/app.js",
+    "/mobile/develop.js",
+    "/mobile/develop.css",
+    "/mobile/interface.js",
+    "/mobile/studio.js",
+    "/mobile/studio.css",
     "/mobile/zh.js",
     "/mobile/workflow.json",
     "/mobile/manifest.webmanifest",
@@ -703,8 +708,7 @@ def install() -> None:
     if guard not in middlewares:
         middlewares.insert(0, guard)
     if TOKEN_SOURCE in ("generated", "file"):
-        logging.warning("LCIM auth token (%s): %s", TOKEN_SOURCE, TOKEN)
-        print(f"\n[Echapic Art] Mobile access token ({TOKEN_SOURCE}): {TOKEN}\n", flush=True)
+        logging.info("Yuuri-EDA mobile access token available in local settings (%s)", TOKEN_SOURCE)
     state = _config_state()
     if not auth_enabled():
         logging.warning("LCIM auth locks are off by default; enable one in Settings -> Data -> Security")

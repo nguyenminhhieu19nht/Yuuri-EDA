@@ -73,7 +73,7 @@ function withToken(url) {
 }
 
 const DEFAULT_SETTINGS = {
-    language: "en", theme: "light", themeId: "qwen", customTheme: null, avatar: "",
+    language: "vi", theme: "light", themeId: "qwen", customTheme: null, avatar: "",
     resolution: 768, speed: "balanced", quality: true, exportFormat: "png", exportQuality: 92, showCost: true,
     vlm: true, vlmRoles: true, thinking: true, translate: true, preset: "balanced", forecast: true,
     approve: false, vibrate: true, compact: false,
@@ -168,7 +168,7 @@ function loadSettings() {
     const settings = { ...DEFAULT_SETTINGS, ...saved };
     if (!saved.language) {
         const stored = localStorage.getItem("qwen-editor-language");
-        settings.language = stored === "vi" || stored === "zh" ? stored : "en";
+        settings.language = stored === "en" || stored === "zh" ? stored : "vi";
     }
     if (!saved.theme) settings.theme = localStorage.getItem("qwen-editor-theme") === "dark" ? "dark" : "light";
     if (!saved.speed) settings.speed = saved.quality === false ? "fast" : "balanced";
@@ -192,7 +192,7 @@ function loadSettings() {
    app tokens are derived from those six so every theme keeps its own character
    without hand-editing dozens of values. Both a light and a dark palette are required. */
 const THEMES = [
-    { id: "qwen", name: "Qwen", light: { bg: "#f3f6f6", surface: "#ffffff", text: "#17272b", muted: "#607075", border: "#dce5e5", primary: "#087b70" }, dark: { bg: "#101719", surface: "#192325", text: "#e5eeee", muted: "#b4c6c5", border: "#39494a", primary: "#80d4c3" } },
+    { id: "qwen", name: "Studio", light: { bg: "#f5f5f7", surface: "#ffffff", text: "#1d1d1f", muted: "#636369", border: "#dedee3", primary: "#0066cc" }, dark: { bg: "#000000", surface: "#1c1c1e", text: "#f5f5f7", muted: "#afafb5", border: "#39393d", primary: "#66b4ff" } },
     { id: "catppuccin", name: "Catppuccin", light: { bg: "#eff1f5", surface: "#ffffff", text: "#4c4f69", muted: "#6c6f85", border: "#ccd0da", primary: "#8839ef" }, dark: { bg: "#1e1e2e", surface: "#313244", text: "#cdd6f4", muted: "#a6adc8", border: "#45475a", primary: "#cba6f7" } },
     { id: "dracula", name: "Dracula", light: { bg: "#f8f8f2", surface: "#ffffff", text: "#282a36", muted: "#6272a4", border: "#d8d8e0", primary: "#7c5cc4" }, dark: { bg: "#282a36", surface: "#343746", text: "#f8f8f2", muted: "#a8b3cf", border: "#44475a", primary: "#bd93f9" } },
     { id: "nord", name: "Nord", light: { bg: "#eceff4", surface: "#ffffff", text: "#2e3440", muted: "#4c566a", border: "#d8dee9", primary: "#5e81ac" }, dark: { bg: "#2e3440", surface: "#3b4252", text: "#eceff4", muted: "#a3b1c6", border: "#4c566a", primary: "#88c0d0" } },
@@ -525,8 +525,8 @@ function applyAvatar() {
     } else {
         mark.classList.remove("has-image");
         mark.style.backgroundImage = "";
-        mark.textContent = "E";
-        if (preview) { preview.style.backgroundImage = ""; preview.textContent = "E"; }
+        mark.textContent = "Y";
+        if (preview) { preview.style.backgroundImage = ""; preview.textContent = "Y"; }
         icon.href = "/mobile/icons/icon-192.png";
         apple.href = "/mobile/icons/icon-192.png";
     }
@@ -546,8 +546,8 @@ function applyManifest() {
     try {
         const palette = currentPalette();
         const manifest = {
-            id: "/mobile", name: "Echapic Art - Chỉnh sửa ảnh AI", short_name: "Echapic Art",
-            description: "Local AI photo editing with Qwen Image 2.1 and ComfyUI", start_url: "/mobile", scope: "/mobile",
+            id: "/mobile", name: "Yuuri-EDA - AI Image Studio", short_name: "Yuuri-EDA",
+            description: "Local image-to-image editing with Qwen Image 2.1 and ComfyUI", start_url: "/mobile", scope: "/mobile",
             display: "standalone", background_color: palette.bg, theme_color: palette.bg,
             icons: [{ src: settings.avatar, sizes: "512x512", type: "image/png", purpose: "any" },
                 { src: settings.avatar, sizes: "512x512", type: "image/png", purpose: "maskable" }],
@@ -1034,7 +1034,7 @@ function applyPreferences() {
     if (!settings.forecast) cancelForecast();
     document.documentElement.lang = language;
     document.documentElement.dataset.theme = theme;
-    document.title = text("Echapic Art · Chỉnh sửa ảnh AI", "Echapic Art · AI photo editor");
+    document.title = text("Yuuri-EDA · Studio ảnh AI", "Yuuri-EDA · AI Image Studio");
     document.querySelectorAll("[data-en]").forEach(element => {
         const node = [...element.childNodes].find(child => child.nodeType === Node.TEXT_NODE);
         if (!node) return;
@@ -1598,6 +1598,7 @@ function savedImages(images) {
         // the session snapshot; a 400-image album would blow the quota otherwise.
         return {
             name: image.name, uploaded: image.uploaded || null,
+            refRole: image.refRole || "reference",
             index: image.index ?? index, stored: Boolean(image.stored),
             width: image.width || 0, height: image.height || 0,
             url: image.uploaded && image.url?.startsWith("blob:") ? inputURL(image.uploaded) : image.url,
@@ -1902,6 +1903,9 @@ function renderImageRows(list, images, busy, refresh, groupNumber = 0) {
         name.textContent = image.name;
         name.title = image.name;
         details.append(label, name);
+        if ((groupNumber || index) && selected().mode === "combine") {
+            window.yuuriReferences?.addControl(details, image, busy);
+        }
         const controls = document.createElement("div");
         controls.className = "image-controls";
         for (const [symbol, title, offset] of [["↑", text("Đưa lên", "Move up"), -1], ["↓", text("Đưa xuống", "Move down"), 1], ["×", text("Bỏ ảnh", "Remove image"), 0]]) {
@@ -1933,6 +1937,7 @@ function renderImages() {
     else $("#image-list").replaceChildren();
     $("#image-list").hidden = tab.mode === "sequence" && tab.images.length > ALBUM_PAGE;
     $("#source-empty").hidden = tab.images.length > 0;
+    window.yuuriReferences?.refresh(tab);
     $("#image-count").textContent = text(`${tab.images.length} ảnh`, `${tab.images.length} image${tab.images.length === 1 ? "" : "s"}`);
     const clearSources = $("#clear-sources");
     if (clearSources) clearSources.hidden = tab.images.length === 0 || tab.busy;
@@ -2150,6 +2155,7 @@ function renderGroups() {
     });
     $("#add-group").disabled = tab.busy;
     $("#group-paste").disabled = tab.busy;
+    window.yuuriReferences?.refresh(tab);
     renderCapacity();
     renderStatus();
     scheduleForecast();
@@ -3649,6 +3655,7 @@ async function runForecast() {
 /* ---------- Status / results ---------- */
 function renderStatus() {
     const tab = selected();
+    document.body.classList.toggle('studio-running', !!tab.busy);
     $("#status").textContent = localizeStatus(tab.status);
     $("#result-state").textContent = localizeStatus(tab.state);
     $("#run").disabled = tab.busy;
@@ -4155,6 +4162,7 @@ async function analyzeVlmNow() {
         const analysisId = crypto.randomUUID();
         const data = await postMobile("vlm-analyze", {
             image: overlay || image.uploaded,
+            reference_images: await planningReferences(tab),
             prompt: tab.prompt.trim() || backgroundPrompt(tab),
             options: jobOptions(tab),
             analysis_id: analysisId,
@@ -4165,11 +4173,11 @@ async function analyzeVlmNow() {
             tab.traceTargets.push({ index: tab.traceTargets.length, id: analysisId });
         }
         tab.vlmTargetId = analysisId;
-        if (data.denoise) tab.denoise = Math.max(20, Math.min(100, Math.round(data.denoise * 100)));
+        if (data.denoise && tab.vlmStrength) tab.denoise = Math.max(20, Math.min(100, Math.round(data.denoise * 100)));
         save();
         updateVlmState(tab);
         renderVlmContent(true);
-        toast(text("Đã phân tích VLM cho lượt này.", "VLM analysis finished for this run."));
+        toast(data.fallback ? text("VLM chưa có kết quả. Đã dùng hướng dẫn cục bộ.", "Using local instructions because the VLM returned no plan.") : text("Đã phân tích VLM cho lượt này.", "VLM analysis finished for this run."));
     } catch (error) {
         toast(text(`Không phân tích được: ${error.message}`, `Could not analyze: ${error.message}`));
     } finally {
@@ -4362,6 +4370,7 @@ async function analyzeForApproval(tab, analysisId = crypto.randomUUID()) {
     const body = {
         analysis_id: analysisId,
         image: overlay || image.uploaded,
+        reference_images: await planningReferences(tab),
         prompt: tab.prompt.trim() || backgroundPrompt(tab),
         options: jobOptions(tab),
     };
@@ -4413,7 +4422,12 @@ function closeApproval(cancel = true) {
 /* ---------- Submission ---------- */
 function jobOptions(tab) {
     return {
+        offline_mode: Boolean(settings.offlineMode),
+        reference_roles: referenceRoles(tab),
+        share_references: tab.mode === "combine" && tab.shareReferences === true,
+        avoid: tab.avoid?.trim() || "", resolution: tab.resolution,
         preset: settings.preset, thinking: settings.thinking, translate: settings.translate,
+        no_prompt_log: Boolean(settings.noPromptLog),
         user_prompt: tab.prompt.trim(),
         mode: tab.outpaint ? "outpaint" : maskDirty(tab) ? (tab.protect ? "protect" : "inpaint") : "",
         structure: Boolean(tab.structure), subject: Boolean(tab.subject),
@@ -4442,9 +4456,9 @@ function composeClientPrompt(tab) {
     if (tab.bgReplace && tab.bgPrompt.trim()) parts.push(`Replace the background with: ${tab.bgPrompt.trim()}. Keep the subject, its edges and lighting natural.`);
     if (tab.structure) parts.push("Lock the subject's pose, silhouette, camera angle and layout to the source image.");
     if (tab.lineGuide) parts.push("Follow a structural line blueprint: keep anatomical proportions, contour lines, garment seams and object outlines locked to the source image.");
-    if (tab.lightLock !== false) parts.push("Preserve dark low-key ambient lighting; do NOT brighten the scene or turn a dark room into daylight.");
+    if (tab.lightLock !== false) parts.push("Preserve the original exposure, lighting direction and time of day unless asked to change them.");
     if (tab.skinLock !== false) parts.push("Keep the exact original skin tone; no pink, yellow or tan shift.");
-    if (tab.garmentLock !== false) parts.push("Preserve stockings/hosiery and all unmentioned garments and accessories intact.");
+    if (tab.garmentLock !== false) parts.push("Keep unmentioned clothing and accessories intact.");
     if (tab.subject) parts.push("Preserve the subject's face identity, product label, logo and fine texture.");
     if (tab.avoid.trim()) parts.push(`Do not include: ${tab.avoid.trim()}.`);
     parts.push("Apply the requested change clearly and visibly. Do not return the source image unchanged.");
@@ -4694,34 +4708,58 @@ async function responseJSON(response) {
     return body;
 }
 
-async function buildGraph(tab, images, groups, seed, prepared = null) {
-    const graph = await workflow();
-    graph["4"].inputs.image = prepared?.imageName || images[0].uploaded;
+function referenceChunks(tab, images, groups) {
     const references = [
         ...images.slice(1).map((image, index) => ({ image, label: `G0-${index + 2}` })),
         ...groups.flatMap((group, groupIndex) => group.images.map((image, index) => ({
             image, label: `G${groupIndex + 1}-${index + 1}`,
         }))),
     ];
-    const chunkSize = Math.max(1, Math.ceil(references.length / (MODEL_SLOTS - 1)));
+    const slots = MODEL_SLOTS - 1 - Number(Boolean(tab.lineGuide));
+    const chunkSize = Math.max(1, Math.ceil(references.length / slots));
     const chunks = [];
     for (let index = 0; index < references.length; index += chunkSize) {
         chunks.push(references.slice(index, index + chunkSize));
     }
+    return chunks;
+}
+
+function referenceRoles(tab) {
+    const chunks = tab.mode === "combine" ? referenceChunks(tab, tab.images || [], tab.extraGroups || []) : [];
+    const roles = chunks.map(chunk => chunk.length === 1 ? chunk[0].image.refRole || "reference" : "reference");
+    if (tab.lineGuide) roles.push("lineart");
+    return roles;
+}
+
+async function planningReferences(tab) {
+    if (!tab.shareReferences || tab.mode !== "combine") return [];
+    const chunks = referenceChunks(tab, tab.images, tab.extraGroups);
+    // Contact sheets are built only when submitting the final Qwen graph.
+    if (chunks.some(chunk => chunk.length > 1)) return [];
+    const refs = chunks.slice(0, serverConfig.edit_policy?.max_vlm_references ?? 0).map(chunk => chunk[0].image);
+    if (refs.length) await uploadImages(refs);
+    return refs.map(image => image.uploaded);
+}
+
+async function buildGraph(tab, images, groups, seed, prepared = null) {
+    const graph = await workflow();
+    graph["4"].inputs.image = prepared?.imageName || images[0].uploaded;
+    const chunks = referenceChunks(tab, images, groups);
     const positives = [composeClientPrompt(tab)];
     const negatives = [];
     groups.forEach((group, index) => {
         if (group.prompt.trim()) positives.push(`Group G${index + 1}: ${group.prompt.trim()}`);
         if (group.avoid.trim()) negatives.push(`Group G${index + 1}: ${group.avoid.trim()}`);
     });
-    if (references.length) positives.push(`Image references: G0 are additional original images; G1, G2, etc. are optional groups. Use the images and group instructions together.`);
+    if (chunks.length) positives.push(`Image references: G0 are additional original images; G1, G2, etc. are optional groups. Use only the assigned attributes of each reference. Do not reproduce tile labels.`);
     for (const [index, chunk] of chunks.entries()) {
-        const node = String(15 + index);
+        // Keep reference nodes clear of 20–22 (mask) and 30–40 (guides).
+        const node = String(50 + index);
         const name = chunk.length === 1 ? chunk[0].image.uploaded : await contactSheet(chunk);
         graph[node] = { class_type: "LoadImage", inputs: { image: name } };
         graph["5"].inputs[`images.image_${index + 2}`] = [node, 0];
-        if (chunk.length > 1) positives.push(`Image ${index + 2} is a contact sheet with labeled tiles: ${chunk.map(item => item.label).join(", ")}.`);
-        else positives.push(`Image ${index + 2} is ${chunk[0].label}.`);
+        const labels = chunk.map(({label, image}) => image.refRole && image.refRole !== "reference" ? `${label} (${image.refRole} only)` : label);
+        positives.push(`Image ${index + 2} is ${chunk.length > 1 ? "a contact sheet with labeled tiles: " : ""}${labels.join(", ")}.`);
     }
     if (tab.lineGuide) {
         // Structural line blueprint: a real Canny edge map of the prepared image
@@ -4736,7 +4774,7 @@ async function buildGraph(tab, images, groups, seed, prepared = null) {
     }
     graph["5"].inputs.prompt = positives.join("\n\n") + (negatives.length
         ? `\n\nImportant constraints: Do not include or introduce: ${negatives.join("; ")}. Preserve all unrelated details.` : "");
-    graph["5"].inputs.negative_prompt = "";
+    graph["5"].inputs.negative_prompt = tab.avoid?.trim() || "";
     graph["5"].inputs.resolution = prepared?.prepared ? 0 : tab.resolution;
     graph["7"].inputs.cfg = 1.0;
     graph["8"].inputs.noise_seed = seed;
@@ -4921,6 +4959,12 @@ async function submit(tab) {
     }
 }
 
+function runSeed(tab) {
+    tab.lastSeed = Number.isSafeInteger(tab.fixedSeed) && tab.fixedSeed >= 0
+        ? tab.fixedSeed : Math.floor(Math.random() * Number.MAX_SAFE_INTEGER);
+    return tab.lastSeed;
+}
+
 async function runTab(tab, analysis = null) {
     tab.busy = true;
     tab.startedAt = Date.now();
@@ -4939,7 +4983,7 @@ async function runTab(tab, analysis = null) {
     tab.vlmStatus = tab.vlmExpected ? "running" : (vlmRolesOn(tab) ? "unavailable" : "off");
     tab.vlmTargetId = null;
     stopTraceWatch(tab.id);
-    tab.batchSeed = Math.floor(Math.random() * Number.MAX_SAFE_INTEGER);
+    tab.batchSeed = runSeed(tab);
     tab.batchPrompt = tab.prompt;
     tab.batchAvoid = tab.avoid;
     tab.batchResolution = tab.resolution;
@@ -4961,7 +5005,7 @@ async function runCombine(tab, analysis) {
     if (prepared.prepared) tab.stage = "Đang chuẩn bị vùng chọn";
     tab.before = inputURL(tab.images[0].uploaded);
     const graph = await buildGraph(tab, tab.images, tab.extraGroups,
-        Math.floor(Math.random() * Number.MAX_SAFE_INTEGER), prepared);
+        runSeed(tab), prepared);
     setTabStatus(tab, "Đang gửi lệnh chỉnh sửa...", "Đang xếp hàng");
     await releaseVram();
     const submission = await sendGraph(graph, tab.speed, buildExtra(tab, analysis));
@@ -5319,6 +5363,7 @@ function decorateResult(tab, result, index, prompt) {
 }
 
 function revealResult() {
+    if (selected()?.result) window.yuuriReferences?.navigate(selected(), 'result');
     if (!window.matchMedia("(max-width: 760px)").matches) return;
     const result = document.querySelector(".result");
     if (!result) return;
@@ -5398,7 +5443,7 @@ function completePending(id) {
 
 async function notifyIfHidden(tab, id, result, index) {
     if (!settings.notify || document.visibilityState === "visible") return;
-    const title = text("Echapic Art đã vẽ xong", "Echapic Art finished");
+    const title = text("Yuuri-EDA đã vẽ xong", "Yuuri-EDA finished");
     const body = text(`Ảnh ${index} sẵn sàng. Chạm để mở.`, `Image ${index} is ready. Tap to open.`);
     try {
         if (!("Notification" in window) || Notification.permission !== "granted") return;
@@ -5472,7 +5517,7 @@ async function scanPending() {
                         try {
                             const reg = await navigator.serviceWorker?.getRegistration("/mobile/");
                             if (reg && typeof Notification !== "undefined" && Notification.permission === "granted") {
-                                await reg.showNotification(text("Echapic Art đã vẽ xong", "Echapic Art finished"),
+                                await reg.showNotification(text("Yuuri-EDA đã vẽ xong", "Yuuri-EDA finished"),
                                     { body: text("Ảnh đã sẵn sàng.", "Your image is ready."), icon: image ? outputURL(image) : undefined, tag: `lcim-${item.id}`, data: { url: "/mobile" } });
                             }
                         } catch { }
@@ -5618,12 +5663,12 @@ async function downloadAllResults(onlyBatch = false) {
                 if (!response.ok) throw new Error(`HTTP ${response.status}`);
                 const data = new Uint8Array(await response.arrayBuffer());
                 const extension = (results[index].filename?.match(/\.[a-z0-9]+$/i) || [".png"])[0];
-                entries.push({ name: `echapic-${String(index + 1).padStart(2, "0")}${extension}`, data });
+                entries.push({ name: `yuuri-${String(index + 1).padStart(2, "0")}${extension}`, data });
             }
             const url = URL.createObjectURL(zipStore(entries));
             const anchor = document.createElement("a");
             anchor.href = url;
-            anchor.download = `echapic-art-${tab.number || 1}-${entries.length}-anh.zip`;
+            anchor.download = `yuuri-eda-${tab.number || 1}-${entries.length}-anh.zip`;
             document.body.append(anchor);
             anchor.click();
             anchor.remove();
@@ -5634,7 +5679,7 @@ async function downloadAllResults(onlyBatch = false) {
             const album = await postMobile("batch-album", { items });
             const anchor = document.createElement("a");
             anchor.href = withToken(`/mobile/batch-zip?album=${encodeURIComponent(album.token)}`);
-            anchor.download = `echapic-art-${tab.number || 1}-${album.count}-anh.zip`;
+            anchor.download = `yuuri-eda-${tab.number || 1}-${album.count}-anh.zip`;
             document.body.append(anchor);
             anchor.click();
             anchor.remove();
@@ -5672,7 +5717,7 @@ async function downloadAllPhotos() {
             if (!response.ok) continue;
             const blob = await response.blob();
             const extension = (results[index].filename?.match(/\.[a-z0-9]+$/i) || [".png"])[0];
-            const name = `echapic-${String(index + 1).padStart(3, "0")}${extension}`;
+            const name = `yuuri-${String(index + 1).padStart(3, "0")}${extension}`;
             const file = new File([blob], name, { type: blob.type || "image/png" });
             files.push(file);
             const href = URL.createObjectURL(blob);
@@ -5686,7 +5731,7 @@ async function downloadAllPhotos() {
             if (index < results.length - 1) await new Promise(resolve => setTimeout(resolve, 400));
         }
         if (files.length && navigator.canShare && navigator.canShare({ files })) {
-            try { await navigator.share({ files, title: "Echapic Art" }); } catch { /* user cancelled */ }
+            try { await navigator.share({ files, title: "Yuuri-EDA" }); } catch { /* user cancelled */ }
         }
         toast(files.length
             ? text(`Đã gửi ${files.length} ảnh về Thư viện Ảnh (không nén ZIP).`, `Sent ${files.length} images to your photo library (no ZIP).`)
@@ -5740,6 +5785,7 @@ function renderResolutionHint() {
 
 function render() {
     const tab = selected();
+    window.yuuriStudio?.sync(tab);
     renderTabs();
     $("#prompt").value = tab.prompt;
     $("#negative-prompt").value = tab.avoid;
@@ -5824,14 +5870,18 @@ function addImages(files, group = null) {
     $("#source-message").textContent = "";
     const pasteArea = $("#paste-area");
     if (pasteArea) pasteArea.hidden = true;
-    tab.maskCanvas = null;
-    tab.maskHistory = [];
-    tab.maskCount = 0;
-    tab.outpaint = false;
-    tab.overlay = null;
-    tab.edgeMap = null;
-    tab.maskRevision = (tab.maskRevision || 0) + 1;
-    clearMaskDraftsForTab(tab);
+    if (!images.length) return;
+    // Appending a reference leaves image 1 and its mask coordinate space intact.
+    if (!tab.images.length) {
+        tab.maskCanvas = null;
+        tab.maskHistory = [];
+        tab.maskCount = 0;
+        tab.outpaint = false;
+        tab.overlay = null;
+        tab.edgeMap = null;
+        tab.maskRevision = (tab.maskRevision || 0) + 1;
+        clearMaskDraftsForTab(tab);
+    }
     albumAddFiles(tab, images);
 }
 
@@ -6003,33 +6053,31 @@ async function refineResult(tab, result, sourceUrl) {
         const sourceCtx = sourceCanvas.getContext("2d", { willReadFrequently: true });
         sourceCtx.drawImage(sourceBitmap, 0, 0, width, height);
         const mask = maskScaledCanvas(tab, width, height);
-        if (mask && !tab.outpaint && !tab.protect) {
-            // Pixel-space compositing: every pixel outside the painted mask keeps
-            // the exact original colour, so the VAE round trip cannot drift it.
+        // Colour transforms precede the final composite so locked pixels survive
+        // even a global palette change. Outpainting has a different coordinate space.
+        if (!tab.outpaint && settings.colorLock) matchPalette(sourceCanvas, ctx, width, height);
+        if (!tab.outpaint && ["color", "luminosity"].includes(settings.chromaBlend)) {
+            ctx.globalCompositeOperation = settings.chromaBlend;
+            ctx.drawImage(sourceCanvas, 0, 0, width, height);
+            ctx.globalCompositeOperation = "source-over";
+        }
+        if (mask && !tab.outpaint) {
             const maskData = mask.getContext("2d", { willReadFrequently: true })
                 .getImageData(0, 0, width, height).data;
             const original = sourceCtx.getImageData(0, 0, width, height).data;
             const target = ctx.getImageData(0, 0, width, height);
             const out = target.data;
-            for (let i = 0; i < out.length; i += 4) {
-                if (maskData[i + 3] < 96) {
-                    out[i] = original[i];
-                    out[i + 1] = original[i + 1];
-                    out[i + 2] = original[i + 2];
-                    out[i + 3] = 255;
-                }
-            }
+            if (tab.protect) for (let i = 3; i < out.length; i += 4) maskData[i] = 255 - maskData[i];
             // Boundary-Ring CIELAB harmonization: sample a ~20 px ring just
             // outside the mask on the original and pull the inside region's L*,
             // a*, b* toward it so skin/background around the seam matches.
             harmonizeBoundaryRing(original, out, maskData, width, height, 20);
+            for (let i = 0; i < out.length; i += 4) {
+                const weight = maskData[i + 3] / 255;
+                if (weight === 1) continue;
+                for (let c = i; c < i + 4; c++) out[c] = original[c] + (out[c] - original[c]) * weight;
+            }
             ctx.putImageData(target, 0, 0);
-        }
-        if (settings.colorLock) matchPalette(sourceCanvas, ctx, width, height);
-        if (settings.chromaBlend === "color" || settings.chromaBlend === "luminosity") {
-            ctx.globalCompositeOperation = settings.chromaBlend;
-            ctx.drawImage(sourceCanvas, 0, 0, width, height);
-            ctx.globalCompositeOperation = "source-over";
         }
         const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
         if (blob) {
@@ -6061,20 +6109,20 @@ function harmonizeBoundaryRing(sourceData, output, maskData, width, height, ring
     const horizontal = new Uint8Array(n);
     for (let y = 0; y < height; y++) {
         const row = y * width;
-        for (let x = 0; x < width; x++) {
-            let on = 0;
-            const lo = Math.max(0, x - r), hi = Math.min(width - 1, x + r);
-            for (let k = lo; k <= hi; k++) { if (inside[row + k]) { on = 1; break; } }
-            horizontal[row + x] = on;
+        let count = 0;
+        for (let x = -r; x < width; x++) {
+            if (x + r < width) count += inside[row + x + r];
+            if (x > r) count -= inside[row + x - r - 1];
+            if (x >= 0) horizontal[row + x] = Number(count > 0);
         }
     }
     const dilated = new Uint8Array(n);
     for (let x = 0; x < width; x++) {
-        for (let y = 0; y < height; y++) {
-            let on = 0;
-            const lo = Math.max(0, y - r), hi = Math.min(height - 1, y + r);
-            for (let k = lo; k <= hi; k++) { if (horizontal[k * width + x]) { on = 1; break; } }
-            dilated[y * width + x] = on;
+        let count = 0;
+        for (let y = -r; y < height; y++) {
+            if (y + r < height) count += horizontal[(y + r) * width + x];
+            if (y > r) count -= horizontal[(y - r - 1) * width + x];
+            if (y >= 0) dilated[y * width + x] = Number(count > 0);
         }
     }
     const lab = [0, 0, 0];
@@ -6347,8 +6395,9 @@ async function runTextToImage() {
         graph["30"] = { class_type: "LcimEmptyQwenLatent",
             inputs: { width, height, batch_size: 1 } };
         if (graph["11"]?.inputs) graph["11"].inputs.latent_image = ["30", 0];
-        if (graph["8"]?.inputs) graph["8"].inputs.noise_seed = Math.floor(Math.random() * Number.MAX_SAFE_INTEGER);
-        const submission = await sendGraph(graph, tab.speed, { lcim_skip_vlm: true });
+        if (graph["8"]?.inputs) graph["8"].inputs.noise_seed = runSeed(tab);
+        await releaseVram();
+        const submission = await sendGraph(graph, tab.speed, { lcim_skip_vlm: true, lcim: jobOptions(tab) });
         tab.jobId = submission.prompt_id;
         tab.jobPrompt = prompt;
         registerPending(tab, submission.prompt_id);
@@ -8104,7 +8153,7 @@ async function downloadRecoveryCard() {
         if (!response.ok) throw new Error("recovery unavailable");
         const data = await response.json();
         const lines = [
-            "Echapic Art - Recovery card",
+            "Yuuri-EDA - Recovery card",
             `Generated: ${new Date().toISOString()}`,
             "",
             `Token lock: ${data.token_enabled ? "on" : "off"}`,
@@ -8117,7 +8166,7 @@ async function downloadRecoveryCard() {
             "If every token and password is lost, open http://127.0.0.1:8188/mobile on this PC",
             "or run Reset-Auth.bat in the repo root. It deletes auth-config.json and turns both locks off.",
         ];
-        downloadTextFile("echapic-art-recovery.txt", lines.join("\n"));
+        downloadTextFile("yuuri-eda-recovery.txt", lines.join("\n"));
         toast(text("Đã tải thẻ khôi phục.", "Recovery card downloaded."));
     } catch {
         toast(text("Không tải được thẻ khôi phục.", "Could not download the recovery card."));

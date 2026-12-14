@@ -2,7 +2,7 @@
    Run: node test-gpu-mask.cjs
    Requires a running ComfyUI with the Qwen Image 2.1 models. It creates a tiny source
    image and a small white mask, uploads them, submits one fast job, then polls /history.
-   No VLM call is made: extra_data.lcim_skip_vlm is set. */
+   Set YUURI_SMART_SMOKE=1 to also exercise local VLM and reference conditioning. */
 const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
@@ -117,6 +117,11 @@ async function main() {
         seed: 20261203, steps: 8, cfg: 1.0, sampler_name: "euler", scheduler: "simple", denoise: 0.9,
     } };
     graph["13"].inputs.filename_prefix = "Qwen_Image_2.1/smoke-mask";
+    const smart = process.env.YUURI_SMART_SMOKE === '1';
+    if (smart) {
+        graph['50'] = structuredClone(graph['4']);
+        graph['5'].inputs['images.image_2'] = ['50', 0];
+    }
     const promptId = crypto.randomUUID();
     const started = Date.now();
     const response = await fetch(`${BASE}/prompt`, {
@@ -126,7 +131,8 @@ async function main() {
             prompt: graph,
             prompt_id: promptId,
             client_id: crypto.randomUUID(),
-            extra_data: { lcim_profile: "fast", lcim_skip_vlm: true, lcim: { mode: "inpaint", preset: "balanced" } },
+            extra_data: { lcim_profile: "fast", lcim_skip_vlm: !smart, lcim: { mode: "inpaint", preset: "balanced",
+                offline_mode: true, thinking: false, reference_roles: smart ? ['texture'] : [] } },
         }),
     });
     if (!response.ok) throw new Error(`/prompt failed: ${response.status} ${await response.text()}`);
@@ -148,6 +154,11 @@ async function main() {
         }
         const image = job.outputs?.["13"]?.images?.[0];
         if (!image) throw new Error("job succeeded without an output image");
+        if (smart) {
+            const trace = await (await fetch(`${BASE}/mobile/vlm-trace?prompt_id=${promptId}`)).json();
+            console.log({model: trace.model, status: trace.status, fallback: trace.fallback, roles: trace.roles?.map(item => [item.role, item.status])});
+            if (!trace.available || !trace.final_prompt?.includes('texture')) throw new Error('Missing reference in smart prompt');
+        }
         console.log(`PASS masked GPU smoke test in ${Math.round((Date.now() - started) / 1000)}s`, image);
         return;
     }

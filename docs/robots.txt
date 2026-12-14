@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://nguyenminhhieu19nht.github.io/Echapic-Art/sitemap.xml
+Sitemap: https://nguyenminhhieu19nht.github.io/Yuuri-EDA/sitemap.xml
